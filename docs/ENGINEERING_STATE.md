@@ -1,5 +1,17 @@
 # Engineering state (newest first)
 
+## 2026-12-04: Step 2, real 3-run check
+- Done: owner ran ask.py three times on invented notes with the prompt.
+- Verified: terminal read; JSON transcribed and checked: valid shape in 3 of 3; no code fences; no cut-off; no invented facts seen on reading. Tokens in/out: 611/151, 611/147, 611/242.
+- Not verified: any other input; commit pending owner's yes.
+- Surprises (not fixed): (1) action rated thin in 3 of 3 although the notes give two specific actions, so by the spec's rule it should be solid; (2) run 3 asked "Why was the report being late?", awkward and aimed at cause, not why it mattered; (3) run 3 pretty-printed the JSON and used 242 of 300 tokens on only four sentences, so longer notes risk cut-off. Candidates for test cases and step 6 experiments.
+
+## 2026-12-04: Step 2, system prompt
+- Done: prompts/star_coach_prompt.txt; missing prompt file is now a plain error; docs/ROADMAP.md; CLAUDE.md v0.3; brief, learning entry and status updated. One question per turn kept.
+- Verified: against a fake server in a copy without .env: missing prompt error; system and user messages sent with a 300 cap.
+- Not verified: 3-of-3 valid JSON with the real model; not committed.
+- Surprises: the owner's run before the prompt existed (3 runs, 59 tokens in) returned long rewrites with unstated outcomes, each cut off at 300 tokens. Useful as a "before" example.
+
 ## 2026-12-04: Step 1, explain-back
 - Done: owner explained the model call; corrections logged in LEARNING.md; PROJECT_PLAN status updated. Owner keeps the current model and will revisit if limits hit.
 - Verified: see the entries below.

@@ -28,10 +28,10 @@ def load_settings():
 
 
 def load_system_prompt(settings):
-    """Return the system prompt, or None while the prompt file does not exist (step 2 adds it)."""
+    """Return the system prompt text from the file named in settings.json."""
     path = ROOT / settings["prompt_file"]
-    if not path.exists():
-        return None
+    if not path.is_file():
+        raise LLMError(f"Missing prompt file: {settings['prompt_file']}. Check prompt_file in settings.json.")
     return path.read_text(encoding="utf-8").strip()
 
 

@@ -13,12 +13,11 @@ def main():
     if len(sys.argv) != 2 or not sys.argv[1].strip():
         sys.exit('Use it like this: python ask.py "your message"')
 
-    messages = [{"role": "user", "content": sys.argv[1]}]
-    system_prompt = load_system_prompt(load_settings())
-    if system_prompt:
-        messages.insert(0, {"role": "system", "content": system_prompt})
-
     try:
+        messages = [
+            {"role": "system", "content": load_system_prompt(load_settings())},
+            {"role": "user", "content": sys.argv[1]},
+        ]
         result = ask_model(messages)
     except LLMError as error:
         sys.exit(str(error))

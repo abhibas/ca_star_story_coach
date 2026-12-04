@@ -33,3 +33,13 @@ Add an entry only after it has been built and explained back. Keep entries short
 - Interview question (PM / AI engineer): How does a chatbot remember a conversation, and what does that do to cost?
 - My answer, in my own words: "Messages go to the model, along with settings, excluding .env. The chat completion comes back: model, message, tokens, or an error message if that is hit. It wouldn't remember, but because the entire prior chat is sent, the hi would be included each turn."
 - Sharper version: the request carries messages, model name and reply limit; the API key from `.env` goes along to authenticate, not as something the model reads. A chat app remembers only because its code resends earlier messages. `ask.py` does not, so a second run never sees "hi". Resent history makes input tokens grow every turn, which is why it gets limited.
+
+### The system prompt (step 2)
+- Plain words: standing instructions sent along with each request: role, goal, limits and output format.
+- Example: `prompts/star_coach_prompt.txt`. Without it, the same notes got long rewrite options with outcomes the user never said, cut off at 300 tokens (3 runs of 3).
+- Trade-off: a strict prompt is easier to test but less flexible, and it adds input tokens to every call.
+- How it fails / how to check: it guides but does not guarantee. Check output in code and with repeated runs.
+- Habit: keep the prompt in its own file, change one thing at a time, put nothing private in it.
+- Interview question (PM / AI engineer): What goes in a system prompt, and what should be enforced in code instead?
+- My answer, in my own words: "The system prompt has the first instructions the agent reads before doing the actual work. It sets the framework, guardrails, limits, goal, anything to orient the agent as the user wants. This allows other chats or agents to follow the same baseline instructions. Its own file keeps it separate of concerns."
+- Sharper version: the model reads it on every call, because the code sends it every time. Its guardrails are requests, so anything that must hold (limits, valid format, one question shown) is enforced or checked in code. A separate file lets the prompt be edited, versioned and tested without touching code.

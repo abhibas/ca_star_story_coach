@@ -1,0 +1,8 @@
+# Roadmap: later ideas
+Not scheduled. Build only after the class requirements, with owner and PM agreement.
+
+| Idea | Why | What it would take |
+|---|---|---|
+| Written feedback from the model (strengths, gaps, next steps) | On-the-spot coaching beyond part ratings | Spec and JSON change, more tokens, new fabrication checks |
+| Let the user choose among up to three candidate questions | More variety and ways to add detail | Spec and rubric change; skip, counting and answer-matching rules |
+| Portfolio polish: README showcase, screenshots, CI | Presentable after the class | After submission |

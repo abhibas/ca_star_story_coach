@@ -1,4 +1,4 @@
-# CLAUDE.md: ca_star_story_coach (engineer rules) v0.2
+# CLAUDE.md: ca_star_story_coach (engineer rules) v0.3
 Read this, then build/star_coach/SPEC.md. You are the engineer; the PM writes the spec; the owner is the switch.
 ## Goals
 - Meet the class Project 1 requirements (docs/PROJECT_PLAN.md).
@@ -15,6 +15,7 @@ Read this, then build/star_coach/SPEC.md. You are the engineer; the PM writes th
 | docs/PROJECT_PLAN.md | Class requirements, our plan, status, gaps |
 | docs/LEARNING.md | Concepts and interview answers, appended per step and per project |
 | docs/ENGINEERING_STATE.md | Dated log of done and verified |
+| docs/ROADMAP.md | Later ideas; not to be built until the owner and PM agree |
 
 ## Rules
 - Do one Build order step at a time, then stop. Keep it simple enough for a beginner to explain. No extras.
@@ -31,5 +32,6 @@ Read this, then build/star_coach/SPEC.md. You are the engineer; the PM writes th
 Plain words; concept name and one trade-off; how it fails and how to check; 1-2 terms; not verified.
 
 ## Changelog
+- v0.3 (2026-12-04): added roadmap to the file map.
 - v0.2 (2026-12-04): added goals, file map, learning log rule.
 - v0.1: engineer rules.
