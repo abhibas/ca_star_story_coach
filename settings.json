@@ -1,0 +1,6 @@
+{
+  "name": "STAR Story Coach",
+  "prompt_file": "prompts/star_coach_prompt.txt",
+  "max_reply_tokens": 300,
+  "max_messages": 20
+}

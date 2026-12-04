@@ -10,8 +10,8 @@ Summarised from the class handout (not committed). Due Mon 2026-12-07.
 | 5 | History limit, retries, friendly error, cost tracking; rescore | Before/after table | Step 7 | Not started; gap C |
 | 6 | One-page write-up: purpose, scores, failures, next; quality, cost (10-turn tokens), robustness | In repo | Step 8, docs/writeup.md | Not started; gap C |
 | 7 | Live URL with history limit, retries, cost tracking; code pushed | Both links work | Steps 4, 7; owner pushes | Not started |
-| 8 | Own API key, small prepaid balance, auto-reload off | Set on the provider site | Owner, before step 1 | Owner to confirm |
-| 9 | Keep reply-length and message caps; key out of code; nothing private in prompt | Checked in code | Steps 0, 1, 2, 7 | Key handling set up |
+| 8 | Own API key, small prepaid balance, auto-reload off | Set on the provider site | Owner, before step 1 | Owner reports free tier; will add money without auto-reload if limits hit |
+| 9 | Keep reply-length and message caps; key out of code; nothing private in prompt | Checked in code | Steps 0, 1, 2, 7 | Key handling and 300-token reply cap in place; message cap at step 7 |
 | 10 | README line saying where AI helped; keep no code you can't explain | In README | Step 8; explain-back each step | Ongoing |
 | 11 | Post URL and repo link in #project-showcase; three-minute talk in class | Posted | Owner; talk drawn from writeup and LEARNING.md | Not started |
 

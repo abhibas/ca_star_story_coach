@@ -1,5 +1,23 @@
 # Engineering state (newest first)
 
+## 2026-12-04: Step 1, explain-back
+- Done: owner explained the model call; corrections logged in LEARNING.md; PROJECT_PLAN status updated. Owner keeps the current model and will revisit if limits hit.
+- Verified: see the entries below.
+- Not verified: OpenRouter balance and charges; commit pending owner's yes.
+- Surprises: none.
+
+## 2026-12-04: Step 1, live check
+- Done: owner ran ask.py with the real key.
+- Verified: terminal output read: reply to "hi", 14 tokens in, 10 out, no cut-off warning. setup_check.py output shows model google/gemma-4-26b-a4b-it:floor at openrouter.ai.
+- Not verified: charges or balance on OpenRouter; explain-back; not committed.
+- Surprises: the model in use is not a ":free" variant, although the owner expected the free tier.
+
+## 2026-12-04: Step 1, model call
+- Done: settings.json, coach/__init__.py, coach/llm.py, ask.py. Library auto-retries off until step 7; system prompt sent only if its file exists (until step 2); max_messages stored, not enforced.
+- Verified: in a copy without .env, against a fake local server: missing key, missing argument, success, cut-off, 429, 401 and unreachable all gave the expected output.
+- Not verified: live call with the real key (owner); explain-back; not committed.
+- Surprises: none in code. The default model name ends ":floor", which is not OpenRouter's ":free" variant.
+
 ## 2026-12-04: Step 0, closed
 - Done: owner explained back why keys stay out of git (logged in LEARNING.md); owner approved the first commit and push.
 - Verified: see the entry below; files scanned for key patterns before commit.
