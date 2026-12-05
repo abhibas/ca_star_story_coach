@@ -63,3 +63,13 @@ Add an entry only after it has been built and explained back. Keep entries short
 - Interview question (PM / AI engineer): Where does a chat app keep conversation state, and what happens when it is lost?
 - My answer, in my own words: "Session state survives a rerun so it can build on the responses each time it cycles through, so user input improvement is captured."
 - Sharper version: without it each rerun would start empty. It keeps the user's sentences, tags and counts; the model learns nothing, the code resends the sentences each call.
+
+### Held-out test set (step 5)
+- Plain words: write test cases before tuning; tune on one half, and score the other half to see whether changes generalise.
+- Example: `evals/test_set.json` (18 invented cases, 9 and 9), `docs/rubric.md`.
+- Trade-off: only half the cases guide improvements, and a small half gives a rough score.
+- How it fails / how to check: held-out cases influence the prompt (overfitting). Change the prompt only for tuning failures.
+- Habit: define "good" and set the held-out half aside before the first experiment.
+- Interview question (PM / AI engineer): Why hold out test cases, and what makes a held-out score untrustworthy?
+- My answer, in my own words: "We hold half out for later testing, set aside before we begin so it doesn't influence."
+- Sharper version: ...so it doesn't influence my prompt changes; its score then estimates performance on inputs I did not tune for. Here the same assistant wrote the cases and helps tune, which weakens that.

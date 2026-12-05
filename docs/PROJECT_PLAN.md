@@ -6,7 +6,7 @@ Summarised from the class handout (not committed). Due Mon 2026-12-07.
 | 1 | Deploy with a three-line personality brief (who, one job, how it talks) | Public URL answers in that personality | Prompt in step 2, deploy in step 4 | Deployed: https://dmzrkhc9obsbcchuw4hiq4.streamlit.app/ |
 | 2 | Three prompt experiments, one change each, several runs | Sheet committed with 3+ rows; best prompt live | Step 6, docs/experiments.md | Not started; gap B |
 | 3 | Rubric of 3-4 pass/fail criteria; partner scores; rewrite most-disputed | Revised rubric plus 5 scored replies in repo | Step 5 rubric, step 6 saved_replies.md | Partner 1 = project owner; Partner 2 = AI agent (planned). Human partner scoring still required |
-| 4 | 16-20 test cases (typical, edge, 3+ failures), split in halves; baseline | Test set and split committed; held-out baseline | Steps 5 and 6 | Not started |
+| 4 | 16-20 test cases (typical, edge, 3+ failures), split in halves; baseline | Test set and split committed; held-out baseline | Steps 5 and 6 | Test set written and split (18, 9/9); baseline at step 6 |
 | 5 | History limit, retries, friendly error, cost tracking; rescore | Before/after table | Step 7 | Not started; see decision 5 |
 | 6 | One-page write-up: purpose, scores, failures, next; quality, cost (10-turn tokens), robustness | In repo | Step 8, docs/writeup.md | Not started; see decision 5 |
 | 7 | Live URL with history limit, retries, cost tracking; code pushed | Both links work | Steps 4, 7; owner pushes | Not started |

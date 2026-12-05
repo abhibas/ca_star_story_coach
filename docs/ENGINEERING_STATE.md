@@ -1,5 +1,17 @@
 # Engineering state (newest first)
 
+## 2026-12-04: Step 5, closed
+- Done: owner accepted the engineer's 18 cases and approved commit and push; roadmap note on PM-authored test sets.
+- Verified: see the entry below.
+- Not verified: no case run against the model yet.
+- Surprises: none.
+
+## 2026-12-04: Step 5, rubric and test set
+- Done: docs/rubric.md; evals/test_set.json; learning entry. Button colour pushed as fb284b3.
+- Verified by script: 18 cases, unique ids, spec keys only; tuning 9 / held out 9; typical 4/3, edge 3/4, known failure 2/2; longest input 6 sentences; pasted-story case strips headings.
+- Not verified: no case has been run against the model. Step 5 not committed.
+- Surprises: all 18 cases were drafted by the engineer; the owner has not written or reviewed any yet. The engineer wrote the held-out half and will help tune, so it is not fully blind.
+
 ## 2026-12-04: Step 4, button colour
 - Done: "Start a new story" uses the primary style.
 - Verified: 13 tests pass; simulated click still clears the story.
