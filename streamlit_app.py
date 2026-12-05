@@ -102,4 +102,4 @@ if state["messages_sent"]:
 
     st.divider()
     st.caption("Starting a new story clears this one and can't be undone, so download your draft first.")
-    st.button("Start a new story", on_click=start_new_story)
+    st.button("Start a new story", type="primary", on_click=start_new_story)

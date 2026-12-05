@@ -1,5 +1,11 @@
 # Engineering state (newest first)
 
+## 2026-12-04: Step 4, button colour
+- Done: "Start a new story" uses the primary style.
+- Verified: 13 tests pass; simulated click still clears the story.
+- Not verified at commit time: appearance on the public app.
+- Surprises: none.
+
 ## 2026-12-04: Step 4, new-story button
 - Done: turn.new_story() and a "Start a new story" button; keeps message count and usage. One test added.
 - Verified: 13 tests pass; Streamlit AppTest click: story, chat, rewrite and box cleared, count kept.
