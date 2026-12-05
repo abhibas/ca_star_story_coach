@@ -121,6 +121,12 @@ class TurnTests(unittest.TestCase):
         self.assertIn("I made a checklist.", turn.build_draft(self.state))
         self.assertEqual([u["kind"] for u in self.state["usage"]], ["turn", "rewrite"])
 
+    def test_new_story_clears_the_story_but_keeps_the_count(self):
+        turn.add_user_text(self.state, "I made a checklist.", fake(reply(tags=[(1, "action")])))
+        turn.new_story(self.state)
+        self.assertEqual((self.state["sentences"], self.state["tags"], self.state["current"]), ([], {}, None))
+        self.assertEqual((self.state["messages_sent"], len(self.state["usage"])), (1, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

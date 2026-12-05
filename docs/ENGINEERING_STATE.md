@@ -1,5 +1,11 @@
 # Engineering state (newest first)
 
+## 2026-12-04: Step 4, new-story button
+- Done: turn.new_story() and a "Start a new story" button; keeps message count and usage. One test added.
+- Verified: 13 tests pass; Streamlit AppTest click: story, chat, rewrite and box cleared, count kept.
+- Not verified at commit time: the button on the public app. Owner decision, not yet in the spec.
+- Surprises: owner's rubric practice matched on 3 of 4; "does not apply passes" was the miss.
+
 ## 2026-12-04: Step 4, button style
 - Done: Send, Finish and Download use the primary style; Skip stays outlined. Partner naming recorded.
 - Verified: app script runs with no exceptions (Streamlit AppTest, first screen); 12 tests pass.

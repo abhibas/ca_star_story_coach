@@ -28,6 +28,7 @@ Summarised from the class handout (not committed). Due Mon 2026-12-07.
 - B: deploy is step 4 and experiments step 6, so the best prompt must be redeployed afterwards.
 - H: a downloaded draft longer than 10 sentences has to be pasted back in pieces, each using one of the 20 messages.
 - I: no human rubric partner yet. Partner 1 (the owner, so self-scored) and Partner 2 (an AI agent) stand in so work continues; redo with a human partner. Scores are labelled with who each partner is.
+- J: owner added a "Start a new story" button (not in spec v0.2). It clears chat, draft and rewrite and keeps the message count and token usage. PM to add to the spec or object.
 - Suggest saving surprising replies from step 2 onward as test material.
 
 ## Personality brief

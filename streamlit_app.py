@@ -49,6 +49,13 @@ def finish():
     st.session_state.notice = turn.finish(state)
 
 
+def start_new_story():
+    turn.new_story(state)
+    st.session_state.chat = []
+    st.session_state.notice = None
+    st.session_state.box = ""
+
+
 st.title(settings["name"])
 with st.chat_message("assistant"):
     st.text(OPENING)
@@ -92,3 +99,7 @@ if state["messages_sent"]:
     st.text(draft)
     st.download_button("Download draft", draft, file_name="star_draft.txt", type="primary")
     st.caption("To continue later, paste the downloaded draft into the box above.")
+
+    st.divider()
+    st.caption("Starting a new story clears this one and can't be undone, so download your draft first.")
+    st.button("Start a new story", on_click=start_new_story)

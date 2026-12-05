@@ -37,6 +37,13 @@ def new_session():
     }
 
 
+def new_story(state):
+    """Clear the story in place. The message count and token usage belong to the session, so they stay."""
+    kept = {"messages_sent": state["messages_sent"], "usage": state["usage"]}
+    state.update(new_session())
+    state.update(kept)
+
+
 def split_sentences(text):
     """Split into sentences, dropping the headings of a pasted-back draft."""
     pieces = []
