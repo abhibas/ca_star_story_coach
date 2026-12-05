@@ -1,5 +1,17 @@
 # Engineering state (newest first)
 
+## 2026-12-04: Step 4, button style
+- Done: Send, Finish and Download use the primary style; Skip stays outlined. Partner naming recorded.
+- Verified: app script runs with no exceptions (Streamlit AppTest, first screen); 12 tests pass.
+- Not verified at commit time: appearance on the public app.
+- Surprises: none.
+
+## 2026-12-04: Step 4, deployed
+- Done: owner deployed to https://dmzrkhc9obsbcchuw4hiq4.streamlit.app/ and set Python to 3.13 (it started on 3.14).
+- Verified: engineer loaded the public URL in a browser: title, opening line and controls shown; nothing sent. Owner reports a conversation completes and the draft downloads.
+- Not verified: paste-back and rewrite honesty on the public app. These log edits are not committed.
+- Surprises: no rubric partner yet; the owner will stand in for now.
+
 ## 2026-12-04: Step 4, real conversation
 - Done: owner ran the app locally with the real model.
 - Verified: terminal shows the app started on localhost:8501 with no errors in the lines read. Owner reports the 10-message conversation "went fine".

@@ -3,9 +3,9 @@ Summarised from the class handout (not committed). Due Mon 2026-12-07.
 
 | # | Requirement | Done when | Plan (spec step) | Status |
 |---|---|---|---|---|
-| 1 | Deploy with a three-line personality brief (who, one job, how it talks) | Public URL answers in that personality | Prompt in step 2, deploy in step 4 | Brief written, in the prompt (step 2) |
+| 1 | Deploy with a three-line personality brief (who, one job, how it talks) | Public URL answers in that personality | Prompt in step 2, deploy in step 4 | Deployed: https://dmzrkhc9obsbcchuw4hiq4.streamlit.app/ |
 | 2 | Three prompt experiments, one change each, several runs | Sheet committed with 3+ rows; best prompt live | Step 6, docs/experiments.md | Not started; gap B |
-| 3 | Rubric of 3-4 pass/fail criteria; partner scores; rewrite most-disputed | Revised rubric plus 5 scored replies in repo | Step 5 rubric, step 6 saved_replies.md | Needs a partner |
+| 3 | Rubric of 3-4 pass/fail criteria; partner scores; rewrite most-disputed | Revised rubric plus 5 scored replies in repo | Step 5 rubric, step 6 saved_replies.md | Partner 1 = project owner; Partner 2 = AI agent (planned). Human partner scoring still required |
 | 4 | 16-20 test cases (typical, edge, 3+ failures), split in halves; baseline | Test set and split committed; held-out baseline | Steps 5 and 6 | Not started |
 | 5 | History limit, retries, friendly error, cost tracking; rescore | Before/after table | Step 7 | Not started; see decision 5 |
 | 6 | One-page write-up: purpose, scores, failures, next; quality, cost (10-turn tokens), robustness | In repo | Step 8, docs/writeup.md | Not started; see decision 5 |
@@ -27,6 +27,7 @@ Summarised from the class handout (not committed). Due Mon 2026-12-07.
 ## Open notes for the PM
 - B: deploy is step 4 and experiments step 6, so the best prompt must be redeployed afterwards.
 - H: a downloaded draft longer than 10 sentences has to be pasted back in pieces, each using one of the 20 messages.
+- I: no human rubric partner yet. Partner 1 (the owner, so self-scored) and Partner 2 (an AI agent) stand in so work continues; redo with a human partner. Scores are labelled with who each partner is.
 - Suggest saving surprising replies from step 2 onward as test material.
 
 ## Personality brief

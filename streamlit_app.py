@@ -69,12 +69,12 @@ if closed:
     st.info(f"You've used all {settings['max_messages']} messages. Finish and download still work.")
 with st.form("send_form"):
     st.text_area("Your words", key="box", disabled=closed)
-    st.form_submit_button("Send", on_click=send, disabled=closed)
+    st.form_submit_button("Send", type="primary", on_click=send, disabled=closed)
 st.caption(f"Messages used: {state['messages_sent']} of {settings['max_messages']}")
 
 left, right = st.columns(2)
 left.button("Skip question", on_click=skip, disabled=not state["current"])
-right.button("Finish", on_click=finish, disabled=state["finished"] and state["rewrite"] is not None)
+right.button("Finish", type="primary", on_click=finish, disabled=state["finished"] and state["rewrite"] is not None)
 
 if state["messages_sent"]:
     st.subheader("Coach's estimate")
@@ -90,5 +90,5 @@ if state["messages_sent"]:
     st.subheader("Your draft, in your own sentences")
     draft = turn.build_draft(state)
     st.text(draft)
-    st.download_button("Download draft", draft, file_name="star_draft.txt")
+    st.download_button("Download draft", draft, file_name="star_draft.txt", type="primary")
     st.caption("To continue later, paste the downloaded draft into the box above.")
