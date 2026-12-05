@@ -1,5 +1,24 @@
 # Engineering state (newest first)
 
+## 2026-12-04: Step 3, owner-written test
+- Done: owner added test_solid_part_is_not_asked; engineer fixed it at the owner's request (placement inside another call, two values).
+- Verified: 6 tests pass. In a scratch copy, setting result back to "thin" makes the new test fail as expected.
+- Not verified: not committed.
+- Surprises: SyntaxError from pasting a method inside an unfinished call.
+
+## 2026-12-04: Step 3, real check and trimmed tests
+- Done: tests trimmed from 12 to 5 at the owner's request; owner explained model vs code (LEARNING.md).
+- Verified: 5 tests pass. Owner's 3-call run with the changed prompt, read from the terminal: JSON in expected shape 3 of 3, no cut-off. Tokens in/out: 655/245, 655/127, 655/123.
+- Not verified: no longer tested: solid part not asked, answer stored with its question, one retry succeeding, unknown sentence id, model error keeps text. Real multi-turn conversation. Not committed.
+- Surprises: ratings differ between runs (situation and task: thin once, solid twice); action thin 3 of 3 again; run 1 rated action thin but asked no action question.
+
+## 2026-12-04: Step 3, turn loop
+- Done: coach/turn.py; tests/test_turn.py (stdlib unittest); prompt now explains "Asked:" context lines.
+- Verified: 12 tests pass with a fake model, no key.
+- Not verified: real model with the changed prompt (3-call check to rerun); a real multi-turn conversation; explain-back; not committed.
+- Choices where the spec is silent: tests/ folder; question sent as context; code fences stripped; every shown question counts toward 6; skipped part held for the next turn; "no number" means no digits in Result sentences; sentences split on . ! ? and new lines; model errors are not retried until step 7.
+- Surprises: none.
+
 ## 2026-12-04: Step 2, real 3-run check
 - Done: owner ran ask.py three times on invented notes with the prompt.
 - Verified: terminal read; JSON transcribed and checked: valid shape in 3 of 3; no code fences; no cut-off; no invented facts seen on reading. Tokens in/out: 611/151, 611/147, 611/242.

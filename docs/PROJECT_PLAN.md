@@ -22,6 +22,7 @@ Summarised from the class handout (not committed). Due Mon 2026-12-07.
 - C: the spec records only a quality baseline before step 7. "Before" numbers for 10-turn tokens and behaviour on API failure should be recorded then too.
 - D: settings.json holds max_messages from step 1, but history limiting is step 7. Confirm it is unenforced until then, so "before" is honest.
 - F: with a 300-token cap, a turn reply for longer notes may be cut off and fail to parse. PM to know.
+- G: the Finish rewrite needs plain text but the one prompt file demands JSON. To settle in step 4.
 - Suggest saving surprising replies from step 2 onward as test material.
 
 ## Personality brief

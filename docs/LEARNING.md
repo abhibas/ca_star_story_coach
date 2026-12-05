@@ -43,3 +43,13 @@ Add an entry only after it has been built and explained back. Keep entries short
 - Interview question (PM / AI engineer): What goes in a system prompt, and what should be enforced in code instead?
 - My answer, in my own words: "The system prompt has the first instructions the agent reads before doing the actual work. It sets the framework, guardrails, limits, goal, anything to orient the agent as the user wants. This allows other chats or agents to follow the same baseline instructions. Its own file keeps it separate of concerns."
 - Sharper version: the model reads it on every call, because the code sends it every time. Its guardrails are requests, so anything that must hold (limits, valid format, one question shown) is enforced or checked in code. A separate file lets the prompt be edited, versioned and tested without touching code.
+
+### Judgement in the model, rules in code (step 3)
+- Plain words: the model rates and words questions; code checks the reply's shape and applies fixed rules.
+- Example: `coach/turn.py`, `tests/test_turn.py` (fake model).
+- Trade-off: code is predictable and testable but cannot tell whether a judgement is right.
+- How it fails / how to check: a well-formed but wrong rating passes code. Unit tests check the rules; a test set and rubric check the judgement. Repeat runs, since output varies.
+- Habit: if the answer is yes/no and must always hold, put it in code and test it.
+- Interview question (PM / AI engineer): What would you leave to the model, and what would you enforce in code? How do you test each?
+- My answer, in my own words: "The model decides on judgement decisions within defined bounds. Code uses rules to check and validate, and answers more yes/no outcomes on the structure and process."
+- Sharper version: add an example of each and name the gap: code confirms the rating is one of three words, not that it is correct.
