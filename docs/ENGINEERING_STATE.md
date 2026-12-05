@@ -1,5 +1,24 @@
 # Engineering state (newest first)
 
+## 2026-12-04: Step 4, real conversation
+- Done: owner ran the app locally with the real model.
+- Verified: terminal shows the app started on localhost:8501 with no errors in the lines read. Owner reports the 10-message conversation "went fine".
+- Not verified by the engineer: message count, cut-offs, rewrite length and honesty, download and paste-back (no details reported). Commit and deploy pending.
+- Surprises: none reported.
+
+## 2026-12-04: Step 4, real 3-call check
+- Done: owner ran the 3-call check and started the app command; owner explained session_state (LEARNING.md).
+- Verified: terminal read: single-line JSON in expected shape on reading, 3 of 3, no cut-off. Tokens in/out: 704/146, 704/174, 704/153.
+- Not verified: 10-turn conversation (the terminal shows Streamlit waiting at its first-run email prompt); rewrite; download; commit; deploy.
+- Surprises: action rated thin in all 3 runs; run 1 rated action thin without asking about it; task rating varied.
+
+## 2026-12-04: Step 4, app built (not deployed)
+- Done, in spec v0.2 order: compact new-only tags with merge; 20-message cap, 10-sentence limit, token usage saved per call; rewrite prompt, setting and finish(); streamlit_app.py; fake-model tests. PM decisions recorded in PROJECT_PLAN.md. SPEC.md v0.2 is the PM's edit, not the engineer's.
+- Verified: 12 tests pass. In a browser against a fake local model (no .env, values from Streamlit secrets): send, one question shown, Skip, long send kept in box and not counted, cut-off reply, paste-back strips headings, Finish shows rewrite, session resets on refresh.
+- Not verified: real model (3-call check, 10-turn conversation, rewrite quality and length); clicking Download; the 20-message screen state in a browser (cap covered by test); deploy.
+- Choices where the spec is silent: after a cut-off, all new sentences (including ones from earlier failed sends) are removed and put back in the box; after Finish no question shows, and sending again resumes; rewrite gets the draft as input; draft lists one sentence per line; llm.py now returns an empty reply instead of raising, so its tokens and cut-off flag are kept.
+- Surprises: a draft over 10 sentences must be pasted back in pieces.
+
 ## 2026-12-04: Step 3, owner-written test
 - Done: owner added test_solid_part_is_not_asked; engineer fixed it at the owner's request (placement inside another call, two values).
 - Verified: 6 tests pass. In a scratch copy, setting result back to "thin" makes the new test fail as expected.

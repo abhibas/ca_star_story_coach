@@ -53,3 +53,13 @@ Add an entry only after it has been built and explained back. Keep entries short
 - Interview question (PM / AI engineer): What would you leave to the model, and what would you enforce in code? How do you test each?
 - My answer, in my own words: "The model decides on judgement decisions within defined bounds. Code uses rules to check and validate, and answers more yes/no outcomes on the structure and process."
 - Sharper version: add an example of each and name the gap: code confirms the rating is one of three words, not that it is correct.
+
+### State across reruns (step 4)
+- Plain words: Streamlit runs the whole script again on every interaction; `st.session_state` keeps one visitor's data between runs.
+- Example: `streamlit_app.py` stores the coaching session and the chat.
+- Trade-off: very simple to write, but lost on refresh, so the message cap resets too.
+- How it fails / how to check: history or counts vanish after a click or refresh. Click through and refresh.
+- Habit: decide what must survive, and for how long.
+- Interview question (PM / AI engineer): Where does a chat app keep conversation state, and what happens when it is lost?
+- My answer, in my own words: "Session state survives a rerun so it can build on the responses each time it cycles through, so user input improvement is captured."
+- Sharper version: without it each rerun would start empty. It keeps the user's sentences, tags and counts; the model learns nothing, the code resends the sentences each call.

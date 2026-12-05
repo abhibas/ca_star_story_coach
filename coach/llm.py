@@ -23,15 +23,14 @@ class LLMError(Exception):
 
 
 def load_settings():
-    # max_messages is not used yet: there is no conversation history until later steps.
     return json.loads((ROOT / "settings.json").read_text(encoding="utf-8"))
 
 
-def load_system_prompt(settings):
-    """Return the system prompt text from the file named in settings.json."""
-    path = ROOT / settings["prompt_file"]
+def load_system_prompt(settings, key="prompt_file"):
+    """Return the prompt text from the file that settings.json names under this key."""
+    path = ROOT / settings[key]
     if not path.is_file():
-        raise LLMError(f"Missing prompt file: {settings['prompt_file']}. Check prompt_file in settings.json.")
+        raise LLMError(f"Missing prompt file: {settings[key]}. Check {key} in settings.json.")
     return path.read_text(encoding="utf-8").strip()
 
 
@@ -62,12 +61,12 @@ def ask_model(messages):
             raise LLMError("The model is busy or you hit a rate limit. Wait a minute and try again.")
         raise LLMError(f"The provider returned error {error.status_code}. Run: python setup_check.py")
 
-    if not response.choices or not response.choices[0].message.content:
+    if not response.choices:
         raise LLMError("The model sent back an empty reply. Try again.")
     choice = response.choices[0]
     usage = response.usage
     return {
-        "reply": choice.message.content.strip(),
+        "reply": (choice.message.content or "").strip(),  # may be empty; the caller decides
         "cut_off": choice.finish_reason == "length",
         "input_tokens": usage.prompt_tokens if usage else None,
         "output_tokens": usage.completion_tokens if usage else None,

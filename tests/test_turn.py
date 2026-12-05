@@ -25,7 +25,11 @@ def fake(*replies):
 
     def ask(messages):
         ask.calls.append(messages)
-        return {"reply": waiting.pop(0) if len(waiting) > 1 else waiting[0]}
+        item = waiting.pop(0) if len(waiting) > 1 else waiting[0]
+        result = {"reply": item, "cut_off": False, "input_tokens": 10, "output_tokens": 5}
+        if isinstance(item, dict):  # a test can override any field, such as cut_off
+            result.update(item)
+        return result
 
     ask.calls = []
     return ask
@@ -78,6 +82,44 @@ class TurnTests(unittest.TestCase):
         self.assertEqual(turn.add_user_text(self.state, "Keep me.", model), turn.BAD_REPLY)
         self.assertEqual(len(model.calls), 2)
         self.assertEqual(self.state["sentences"][0]["text"], "Keep me.")
+
+    def test_new_tags_are_merged_and_old_retags_ignored(self):
+        turn.add_user_text(self.state, "Reports were late.", fake(reply(tags=[(1, "situation")])))
+        turn.add_user_text(self.state, "I made a checklist.", fake(reply(tags=[(1, "task"), (2, "action")])))
+        self.assertEqual(self.state["tags"], {1: "situation", 2: "action"})
+
+    def test_message_cap_stops_model_calls(self):
+        model = fake(reply())
+        for _ in range(20):
+            turn.add_user_text(self.state, "More.", model)
+        turn.add_user_text(self.state, "One too many.", model)
+        self.assertEqual(len(model.calls), 20)
+        self.assertEqual(len(self.state["sentences"]), 20)
+
+    def test_long_send_is_not_stored_or_sent(self):
+        model = fake(reply())
+        text = "I did a thing. " * 11
+        self.assertIsNotNone(turn.add_user_text(self.state, text, model))
+        self.assertEqual((model.calls, self.state["sentences"], self.state["return_to_box"]), ([], [], text))
+
+    def test_pasted_draft_loses_its_headings(self):
+        tags = [(1, "situation"), (2, "action")]
+        turn.add_user_text(self.state, "Reports were late\nI made a checklist", fake(reply(tags=tags)))
+        pieces = turn.split_sentences(turn.build_draft(self.state))
+        self.assertEqual(pieces, ["Reports were late", "I made a checklist"])
+
+    def test_cut_off_reply_removes_new_sentences_without_retry(self):
+        model = fake({"reply": "{", "cut_off": True})
+        self.assertEqual(turn.add_user_text(self.state, "Too long.", model), turn.CUT_OFF_REPLY)
+        self.assertEqual((len(model.calls), self.state["sentences"], self.state["return_to_box"]), (1, [], "Too long."))
+
+    def test_cut_off_rewrite_keeps_the_draft_and_saves_usage(self):
+        turn.add_user_text(self.state, "I made a checklist.", fake(reply(tags=[(1, "action")])))
+        message = turn.finish(self.state, fake({"reply": "I made", "cut_off": True}))
+        self.assertEqual(message, turn.CUT_OFF_REWRITE)
+        self.assertIsNone(self.state["rewrite"])
+        self.assertIn("I made a checklist.", turn.build_draft(self.state))
+        self.assertEqual([u["kind"] for u in self.state["usage"]], ["turn", "rewrite"])
 
 
 if __name__ == "__main__":

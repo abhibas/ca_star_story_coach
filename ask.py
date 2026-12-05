@@ -22,7 +22,7 @@ def main():
     except LLMError as error:
         sys.exit(str(error))
 
-    print(result["reply"])
+    print(result["reply"] or "(The model sent back an empty reply.)")
     print(f"\nTokens: {result['input_tokens']} in, {result['output_tokens']} out")
     if result["cut_off"]:
         print("Warning: the reply was cut off at the token limit.")

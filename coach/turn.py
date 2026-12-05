@@ -13,12 +13,15 @@ PARTS = ("situation", "task", "action", "result")
 RATINGS = ("missing", "thin", "solid")
 ASK_ORDER = ("result", "action", "situation", "task")
 STOP_AFTER = 6
-BAD_REPLY = "Sorry, I couldn't read the coach's reply. Your text is saved. Add more, or try again."
+BAD_REPLY = "Sorry, I couldn't read the coach's reply. Your text is saved. Add more to try again."
+CUT_OFF_REPLY = "The coach's reply was cut off, so that text was not kept. Please send a shorter message."
+CUT_OFF_REWRITE = "The rewrite was cut off, so it isn't shown. Your draft is kept."
+HEADING = re.compile(r"(Situation|Task|Action|Result)( \(no number\))?:|\(nothing yet\)")
 
 
 def new_session():
     return {
-        "sentences": [],   # {"id", "text", "asked"}: the user's own words and the question they answered
+        "sentences": [],   # {"id", "text", "asked", "new"}: the user's words and the question they answered
         "parts": {part: "missing" for part in PARTS},
         "tags": {},        # sentence id -> part
         "candidates": {},  # part -> the model's question for it
@@ -26,11 +29,20 @@ def new_session():
         "skipped": [],     # skipped parts, oldest first; they go to the back of the queue
         "on_hold": set(),  # skipped since the last turn; not asked on the next one
         "asked": 0,        # questions shown, including skipped ones
+        "messages_sent": 0,  # sends that called the model; capped by max_messages
+        "usage": [],       # tokens for every model call
+        "finished": False,
+        "rewrite": None,
+        "return_to_box": None,  # text to hand back to the user when it was not kept
     }
 
 
 def split_sentences(text):
-    pieces = re.split(r"(?<=[.!?])\s+|\n+", text)
+    """Split into sentences, dropping the headings of a pasted-back draft."""
+    pieces = []
+    for line in text.split("\n"):
+        if not HEADING.fullmatch(line.strip()):
+            pieces += re.split(r"(?<=[.!?])\s+", line)
     return [piece.strip() for piece in pieces if piece.strip()]
 
 
@@ -41,10 +53,12 @@ def model_input(state):
             lines.append(f"Asked: {sentence['asked']}")
         last_asked = sentence["asked"]
         lines.append(f"[{sentence['id']}] {sentence['text']}")
+    new = ", ".join(str(s["id"]) for s in state["sentences"] if s["new"])
+    lines.append(f"NEW sentence numbers: {new}")
     return "\n".join(lines)
 
 
-def parse_reply(reply, known_ids):
+def parse_reply(reply, known_ids, new_ids):
     """Return the model's data if it has the right shape, otherwise raise ValueError."""
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", reply.strip())
     data = json.loads(text)  # a JSON error is a kind of ValueError
@@ -56,7 +70,8 @@ def parse_reply(reply, known_ids):
         for item in data["sentences"]:
             if item["id"] not in known_ids or item["part"] not in PARTS:
                 raise ValueError("unknown sentence id or part")
-            tags[item["id"]] = item["part"]
+            if item["id"] in new_ids:  # re-tags of old sentences are ignored
+                tags[item["id"]] = item["part"]
         candidates = {}
         for item in data["questions"]:
             part, question = item["part"], item["question"].strip()
@@ -67,6 +82,15 @@ def parse_reply(reply, known_ids):
     except (KeyError, TypeError, AttributeError):
         raise ValueError("wrong shape")
     return {"parts": parts, "tags": tags, "candidates": candidates}
+
+
+def call_model(state, kind, messages, ask):
+    """Call the model once and save the tokens it used."""
+    result = ask(messages)
+    state["usage"].append(
+        {"kind": kind, "input_tokens": result.get("input_tokens"), "output_tokens": result.get("output_tokens")}
+    )
+    return result
 
 
 def queue(state):
@@ -84,23 +108,45 @@ def show_next(state):
     state["asked"] += 1
 
 
+def input_closed(state):
+    return state["messages_sent"] >= load_settings()["max_messages"]
+
+
 def add_user_text(state, text, ask=ask_model):
     """Store the user's text, ask the model, pick the next question. Return an error message or None."""
-    asked = state["current"]["question"] if state["current"] else None
-    for piece in split_sentences(text):
-        state["sentences"].append({"id": len(state["sentences"]) + 1, "text": piece, "asked": asked})
-    if not state["sentences"]:
+    settings = load_settings()
+    state["return_to_box"] = None
+    if input_closed(state):
+        return f"You've reached {settings['max_messages']} messages. You can still Finish and download."
+    pieces = split_sentences(text)
+    if not pieces:
         return "Type something about your experience first."
+    if len(pieces) > settings["max_new_sentences"]:
+        state["return_to_box"] = text
+        return f"That's {len(pieces)} sentences. Please send {settings['max_new_sentences']} or fewer at a time."
 
-    known_ids = {sentence["id"] for sentence in state["sentences"]}
+    asked = state["current"]["question"] if state["current"] else None
+    for piece in pieces:
+        state["sentences"].append({"id": len(state["sentences"]) + 1, "text": piece, "asked": asked, "new": True})
+    state["messages_sent"] += 1
+    state["finished"], state["rewrite"] = False, None
+
+    new = [s for s in state["sentences"] if s["new"]]  # includes any from failed calls
+    known_ids = {s["id"] for s in state["sentences"]}
+    new_ids = {s["id"] for s in new}
     try:
         messages = [
-            {"role": "system", "content": load_system_prompt(load_settings())},
+            {"role": "system", "content": load_system_prompt(settings)},
             {"role": "user", "content": model_input(state)},
         ]
         for attempt in range(2):  # the first try and one retry for bad JSON
+            result = call_model(state, "turn", messages, ask)
+            if result["cut_off"]:  # the same input would be cut off again, so no retry
+                state["sentences"] = [s for s in state["sentences"] if not s["new"]]
+                state["return_to_box"] = "\n".join(s["text"] for s in new)
+                return CUT_OFF_REPLY
             try:
-                data = parse_reply(ask(messages)["reply"], known_ids)
+                data = parse_reply(result["reply"], known_ids, new_ids)
                 break
             except ValueError:
                 if attempt == 1:
@@ -108,9 +154,34 @@ def add_user_text(state, text, ask=ask_model):
     except LLMError as error:
         return f"{error} Your text is saved."
 
-    state.update(data)
+    for sentence in new:
+        sentence["new"] = False
+    state["tags"].update(data["tags"])
+    state["parts"] = data["parts"]
+    state["candidates"] = data["candidates"]
     show_next(state)
     state["on_hold"] = set()
+    return None
+
+
+def finish(state, ask=ask_model):
+    """Stop asking and make one polished rewrite of the draft. Return an error message or None."""
+    state["finished"], state["current"], state["rewrite"] = True, None, None
+    if not state["tags"]:
+        return "There's nothing in the draft yet, so there is nothing to rewrite."
+    try:
+        messages = [
+            {"role": "system", "content": load_system_prompt(load_settings(), "rewrite_prompt_file")},
+            {"role": "user", "content": build_draft(state)},
+        ]
+        result = call_model(state, "rewrite", messages, ask)
+    except LLMError as error:
+        return f"{error} Your draft is kept."
+    if result["cut_off"]:
+        return CUT_OFF_REWRITE
+    if not result["reply"]:
+        return "The model sent back an empty rewrite. Your draft is kept."
+    state["rewrite"] = result["reply"]
     return None
 
 
@@ -147,5 +218,6 @@ def build_draft(state):
         title = part.title()
         if part == "result" and result_has_no_number(state):
             title += " (no number)"
-        sections.append(f"{title}:\n{' '.join(words) if words else '(nothing yet)'}")
+        body = "\n".join(words) if words else "(nothing yet)"  # one sentence per line
+        sections.append(f"{title}:\n{body}")
     return "\n\n".join(sections)
