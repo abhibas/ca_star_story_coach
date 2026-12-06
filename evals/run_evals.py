@@ -169,10 +169,10 @@ def api_failure(label):
         started = time.time()
         worker = threading.Thread(target=send, daemon=True)
         worker.start()
-        worker.join(15)  # a call that is still waiting after 15 s counts as hanging
+        worker.join(120)  # a call still waiting after 120 s counts as hanging
         seconds = time.time() - started
         if worker.is_alive():
-            shown, question = "(still waiting after 15 s; the client has no timeout of its own)", "none"
+            shown, question = "(still waiting after 120 s)", "none"
         else:
             shown = outcome["error"] or "(no error: normal reply)"
             question = state["current"]["question"] if state["current"] else "none"

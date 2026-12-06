@@ -95,7 +95,8 @@ def call_model(state, kind, messages, ask):
     """Call the model once and save the tokens it used."""
     result = ask(messages)
     state["usage"].append(
-        {"kind": kind, "input_tokens": result.get("input_tokens"), "output_tokens": result.get("output_tokens")}
+        {"kind": kind, "input_tokens": result.get("input_tokens"), "output_tokens": result.get("output_tokens"),
+         "attempts": result.get("attempts", 1)}
     )
     return result
 

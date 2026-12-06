@@ -1,5 +1,11 @@
 # Engineering state (newest first)
 
+## 2026-12-06: Step 7b, retries and timeout
+- Done: coach/llm.py now has a 30 s timeout and up to 2 retries (waits 1 s, 2 s) for connection errors, timeouts, 408, 429 and 5xx; 4xx and empty replies are not retried; a 503 now says the service is having trouble (no setup_check advice); results carry "attempts"; usage entries record it. tests/test_llm.py (6 tests) uses the fake provider.
+- Verified: 19 unit tests pass (unittest). After results (evals/results/*after_step7b_api_failure.md): fail_once_503 now recovers (2 requests, normal question); always_503 and 429 make 3 requests then a friendly message; 401 and empty make 1 request; hang times out after 93 s (3 x 30 s plus waits).
+- Not verified: real vendor behaviour; the app screen with a retry in progress; 93 s is a long wait for a user (trade-off: fewer false failures, slower real outage).
+- Surprises: none beyond the long hang time.
+
 ## 2026-12-06: Step 7a, "before" API failure results
 - Done: evals/fake_provider.py (modes: ok, fail_once_503, always_503, rate_429, bad_key_401, hang, empty); api_failure in run_evals.py now runs every mode plus the unreachable address, using a fake key and model name so the real key is never sent. Before result saved: evals/results/*before_step7_api_failure.md.
 - Verified (current code, no retries): every failure shows a message, keeps the user's text and shows no question; each provider mode received exactly 1 request (no retries); 503 fails once still ends in an error; hang waits past 15 s because the client has no timeout; ok mode returns a normal question. Unit tests still pass.
