@@ -4,5 +4,6 @@
   "rewrite_prompt_file": "prompts/star_rewrite_prompt.txt",
   "max_reply_tokens": 300,
   "max_messages": 20,
-  "max_new_sentences": 10
+  "max_new_sentences": 10,
+  "history_turns": 5
 }

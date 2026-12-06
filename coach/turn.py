@@ -21,7 +21,7 @@ HEADING = re.compile(r"(Situation|Task|Action|Result)( \(no number\))?:|\(nothin
 
 def new_session():
     return {
-        "sentences": [],   # {"id", "text", "asked", "new"}: the user's words and the question they answered
+        "sentences": [],   # {"id", "text", "asked", "new", "turn"}: the user's words, the question they answered, the message number
         "parts": {part: "missing" for part in PARTS},
         "tags": {},        # sentence id -> part
         "candidates": {},  # part -> the model's question for it
@@ -54,8 +54,25 @@ def split_sentences(text):
 
 
 def model_input(state):
+    """The text sent to the model. Sentences from older messages are replaced by one summary line.
+
+    "Older" means more than history_turns messages ago. Code still keeps every sentence and tag, so the
+    draft is unchanged; only what the model re-reads is shorter. New sentences are always sent in full.
+    """
+    limit = load_settings().get("history_turns")
+    cutoff = state["messages_sent"] - limit if limit else 0
+    old = [s for s in state["sentences"] if not s["new"] and s["turn"] <= cutoff]
+    kept = [s for s in state["sentences"] if s not in old]
     lines, last_asked = [], None
-    for sentence in state["sentences"]:
+    if old:
+        tagged = []
+        for part in PARTS:
+            ids = [str(s["id"]) for s in old if state["tags"].get(s["id"]) == part]
+            if ids:
+                tagged.append(f"{part} {', '.join(ids)}")
+        ratings = ", ".join(f"{part} {state['parts'][part]}" for part in PARTS)
+        lines.append(f"Earlier sentences, already tagged and not shown again: {'; '.join(tagged) or 'none'}. Current ratings: {ratings}.")
+    for sentence in kept:
         if sentence["asked"] and sentence["asked"] != last_asked:
             lines.append(f"Asked: {sentence['asked']}")
         last_asked = sentence["asked"]
@@ -135,7 +152,9 @@ def add_user_text(state, text, ask=ask_model):
 
     asked = state["current"]["question"] if state["current"] else None
     for piece in pieces:
-        state["sentences"].append({"id": len(state["sentences"]) + 1, "text": piece, "asked": asked, "new": True})
+        state["sentences"].append(
+            {"id": len(state["sentences"]) + 1, "text": piece, "asked": asked, "new": True, "turn": state["messages_sent"] + 1}
+        )
     state["messages_sent"] += 1
     state["finished"], state["rewrite"] = False, None
 

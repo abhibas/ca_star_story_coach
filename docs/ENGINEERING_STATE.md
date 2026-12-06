@@ -1,5 +1,11 @@
 # Engineering state (newest first)
 
+## 2026-12-06: Step 7c, history trimming
+- Done: new setting history_turns (5) in settings.json; each sentence records its message number; model_input replaces sentences older than 5 messages with one line listing the tagged ids per part and the current ratings. Code keeps every sentence and tag. 4 new tests (23 pass).
+- Verified (real model, same 10-message script, prompt B): before 9011 in / 1407 out, 11 calls; after 8861 in / 1213 out, 11 calls. Input per turn call: before grows 750 to 986; after levels off near 905 from message 6. Neither run had problems. Same sentences in both drafts.
+- Not verified: the drafts are not identical: after run also filed "I do not have a number for it." under Result, before did not. Cause unproven: single runs, the model varies between runs, so this may be noise rather than trimming. Quality on long real conversations; the saving is small on 10 short messages because the fixed system prompt (about 700 tokens) dominates.
+- Surprises: output tokens differed by 14% between runs with no code relevance, so compare input tokens only.
+
 ## 2026-12-06: Step 7b, retries and timeout
 - Done: coach/llm.py now has a 30 s timeout and up to 2 retries (waits 1 s, 2 s) for connection errors, timeouts, 408, 429 and 5xx; 4xx and empty replies are not retried; a 503 now says the service is having trouble (no setup_check advice); results carry "attempts"; usage entries record it. tests/test_llm.py (6 tests) uses the fake provider.
 - Verified: 19 unit tests pass (unittest). After results (evals/results/*after_step7b_api_failure.md): fail_once_503 now recovers (2 requests, normal question); always_503 and 429 make 3 requests then a friendly message; 401 and empty make 1 request; hang times out after 93 s (3 x 30 s plus waits).

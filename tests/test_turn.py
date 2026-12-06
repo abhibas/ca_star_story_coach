@@ -128,5 +128,44 @@ class TurnTests(unittest.TestCase):
         self.assertEqual((self.state["messages_sent"], len(self.state["usage"])), (1, 1))
 
 
+class HistoryTests(unittest.TestCase):
+    """Trimming: the model sees less, the code keeps everything."""
+
+    def run_messages(self, count):
+        state, model = turn.new_session(), None
+        for number in range(1, count + 1):
+            part = "action" if number % 2 else "situation"
+            model = fake(reply({"situation": "thin", "task": "missing", "action": "solid", "result": "missing"},
+                               tags=[(number, part)]))
+            turn.add_user_text(state, f"Sentence number {number}.", model)
+        return state, model
+
+    def test_older_sentences_become_a_summary_line(self):
+        state, model = self.run_messages(8)  # history_turns is 5, so messages 1-3 are old
+        sent = model.calls[-1][1]["content"]
+        self.assertIn("Earlier sentences, already tagged", sent)
+        self.assertIn("situation 2; action 1, 3", sent)
+        self.assertIn("Current ratings: situation thin", sent)
+        self.assertNotIn("Sentence number 1.", sent)
+        self.assertIn("Sentence number 4.", sent)
+        self.assertIn("Sentence number 8.", sent)
+
+    def test_code_keeps_everything_so_the_draft_is_complete(self):
+        state, _ = self.run_messages(8)
+        self.assertEqual(len(state["sentences"]), 8)
+        draft = turn.build_draft(state)
+        self.assertIn("Sentence number 1.", draft)
+        self.assertIn("Sentence number 2.", draft)
+
+    def test_nothing_is_trimmed_in_a_short_conversation(self):
+        _, model = self.run_messages(5)
+        self.assertNotIn("Earlier sentences", model.calls[-1][1]["content"])
+
+    def test_input_stops_growing_much_after_the_limit(self):
+        def size(count):
+            return len(self.run_messages(count)[1].calls[-1][1]["content"])
+        self.assertLess(size(12) - size(8), size(8) - size(4))
+
+
 if __name__ == "__main__":
     unittest.main()
