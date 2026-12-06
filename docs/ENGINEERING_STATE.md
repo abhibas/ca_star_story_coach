@@ -1,5 +1,11 @@
 # Engineering state (newest first)
 
+## 2026-12-06: Step 7a, "before" API failure results
+- Done: evals/fake_provider.py (modes: ok, fail_once_503, always_503, rate_429, bad_key_401, hang, empty); api_failure in run_evals.py now runs every mode plus the unreachable address, using a fake key and model name so the real key is never sent. Before result saved: evals/results/*before_step7_api_failure.md.
+- Verified (current code, no retries): every failure shows a message, keeps the user's text and shows no question; each provider mode received exactly 1 request (no retries); 503 fails once still ends in an error; hang waits past 15 s because the client has no timeout; ok mode returns a normal question. Unit tests still pass.
+- Not verified: real-vendor behaviour (simulated only); after-step-7 numbers.
+- Surprises: a 503 shows "Run: python setup_check.py", which is wrong advice for a temporary outage; fix the wording in 7b.
+
 ## 2026-12-06: Experiment D, held-out run on B
 - Done: held-out run on final prompt B (27 calls, replies not opened; partner sheet built); experiment D (action count) run on tuning, scored by the engineer (AI, advisory); docs updated; error-code and few-shot notes added to LEARNING.md.
 - Verified: D scores one question 27/27, right target 24/27, invented facts 24/27, control 27/27, all four 21/27. Two-action cases rated solid: v1 1/12, A 8, B 7, C 8, D 5. Prompt file confirmed back to B.

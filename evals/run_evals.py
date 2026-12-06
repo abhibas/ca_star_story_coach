@@ -4,7 +4,7 @@ Run these from the project folder:
     .venv/bin/python evals/run_evals.py cases held_out --runs 3 --label baseline
     .venv/bin/python evals/run_evals.py score evals/results/<file>.md
     .venv/bin/python evals/run_evals.py ten_turns --label baseline
-    .venv/bin/python evals/run_evals.py api_failure --label baseline
+    .venv/bin/python evals/run_evals.py api_failure --label before_step7
 
 You score each row P (pass) or F (fail). Code fills in only the "one question" count.
 No model judges the replies.
@@ -144,16 +144,46 @@ def ten_turns(label, ask=ask_or_stop):
 
 
 def api_failure(label):
-    # Point this run at an address where nothing is listening. .env is not changed.
-    os.environ["LLM_BASE_URL"] = "http://127.0.0.1:1/v1"
-    state = turn.new_session()
-    error = turn.add_user_text(state, TEN_TURNS[0])
+    """Run one send against the fake provider in each failure mode and record what the user sees.
+
+    The real key is never sent: the run uses a fake key and model name. .env is not changed.
+    Also tries an address where nothing listens (the original baseline test).
+    """
+    import threading
+    import fake_provider
+
+    os.environ["LLM_API_KEY"], os.environ["LLM_MODEL"] = "fake-key", "fake-model"
+    rows = []
+    scenarios = [("unreachable", None)] + [(mode, mode) for mode in fake_provider.MODES if mode != "ok"] + [("ok", "ok")]
+    for name, mode in scenarios:
+        server = None
+        if mode:
+            server, os.environ["LLM_BASE_URL"] = fake_provider.make_server(mode, hang_seconds=45)
+        else:
+            os.environ["LLM_BASE_URL"] = "http://127.0.0.1:1/v1"  # nothing is listening here
+        state, outcome = turn.new_session(), {}
+
+        def send():
+            outcome["error"] = turn.add_user_text(state, TEN_TURNS[0])
+
+        started = time.time()
+        worker = threading.Thread(target=send, daemon=True)
+        worker.start()
+        worker.join(15)  # a call that is still waiting after 15 s counts as hanging
+        seconds = time.time() - started
+        if worker.is_alive():
+            shown, question = "(still waiting after 15 s; the client has no timeout of its own)", "none"
+        else:
+            shown = outcome["error"] or "(no error: normal reply)"
+            question = state["current"]["question"] if state["current"] else "none"
+        seen = server.requests_seen if server else 0
+        rows.append(f"| {name} | {seen} | {seconds:.1f} | {shown} | {'yes' if state['sentences'] else 'no'} | {question} |")
+        if server:
+            server.shutdown()
     save(f"{label}_api_failure", "\n".join([
-        f"# {label}: simulated API failure (provider unreachable)",
-        f"{datetime.now():%Y-%m-%d %H:%M}", "",
-        f"- Message shown: {error}",
-        f"- User text kept: {'yes' if state['sentences'] else 'no'}",
-        f"- Question shown: {state['current']['question'] if state['current'] else 'none'}", ""]))
+        header(f"{label}: simulated API failures (fake provider, one send each)"),
+        "| mode | requests the provider received | seconds | message shown | user text kept | question shown |",
+        "|---|---|---|---|---|---|", *rows, ""]))
 
 
 def main():
