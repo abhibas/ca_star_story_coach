@@ -10,6 +10,7 @@ In diffs, [-removed-] and {+added+} mark words.
 | A | 62726f1e | action rule |
 | B | f8c8aa3d | do not assume steps or outcomes (on top of A) |
 | C | 63b26da3 | before/after with no number makes Result solid (on top of B) |
+| D | 82fc1fef | do not rate action thin for lack of detail (on top of B) |
 
 ### v1 to A (one added sentence in the PARTS section)
 ```
@@ -84,3 +85,18 @@ Slipped through: not a wording problem. The model's reply could not be parsed ev
 | A | 27/27 | 24/27 | 23/27 | 27/27 | 20/27 (74%) |
 | B | 26/27 | 24/27 | 26/27 | 27/27 | 22/27 (81%) |
 Differences of one or two runs out of 27 can be noise.
+
+### B to D (one added sentence in the PARTS section, action rule)
+```
+...once there are two, rate action solid and do not ask for more detail about it.{+ Do not rate action thin because it lacks detail, reasons or results: only the number of different things the user did matters. One thing is still thin.+}
+```
+Comparison, Action rated solid (two-action cases 1, 2, 4, 15 = 12 runs; case 2 alone in brackets; case 16 has one action so should be thin):
+| Version | Two actions rated solid | Case 2 | Case 16 wrongly solid | All four |
+|---|---|---|---|---|
+| v1 | 1/12 | 0/3 | 0/3 | 18/27 |
+| A | 8/12 | 0/3 | 2/3 | 20/27 |
+| B | 7/12 | 0/3 | 2/3 | 22/27 |
+| C | 8/12 | 0/3 | 2/3 | 20/27 |
+| D | 5/12 | 0/3 | 0/3 | 21/27 |
+Decision: D not kept; the final prompt is B.
+

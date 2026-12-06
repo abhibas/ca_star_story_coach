@@ -11,6 +11,9 @@ The owner asked to start with a walkthrough of experiments A and B: for each rub
 - Held-out baseline replies are saved (prompt v1). A human partner scores them. Do not open those files beyond header and score table. The owner is passing evals/results/baseline_scoresheet.html to a partner.
 - Leave out of commits: evals/results/*_scored_test.md and baseline_scoresheet.html.
 
+## Update 2026-12-06
+Experiment C run and not kept; final prompt is B (f8c8aa3d). Held-out run on B saved as evals/results/*finalB_held_out.md (not opened); partner sheet evals/results/finalB_scoresheet.html. Printable prompt and interview sheet: evals/results/prompt_b_and_interview_sheet.html. Experiment D (Action count) run and not kept; final prompt stays B, so the finalB held-out sheet is valid. Case 2 Action thin is a logged known limit. Step 7 API test: use a unit-test fake that fails once, not a local server.
+
 ## Next, in order
 1. Walkthrough of A and B (above). B is already committed and pushed.
 2. Experiment C: tell the model a before/after statement with no number makes Result solid (case 2). Run on the tuning half (3 runs), score, add to docs/experiments.md and the walkthrough.

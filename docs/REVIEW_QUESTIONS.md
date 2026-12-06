@@ -49,6 +49,13 @@ Answer shape: what it measures, how you know it is reliable, what the gate is, w
 | Why did C add no value? | Its target (Result rating in case 2) had already been cleared by A. Action stayed "thin" in every version, so every version after v1 asks about Action and fails. See docs/experiments.md. |
 | Did the API test cover real vendor failures? | No. It points at an address nothing listens on (connection error only). The code also handles 429, other status errors and empty replies; those need a local fake server that returns them on command, plus a "fails once" mode. |
 | Tickets: tune, hold out, or both? | See the interview table. Tune on tickets; every fix becomes a regression case; keep the old held-out as the gate; add a fresh held-out when there are enough new cases. |
+| Why did we not try to improve Action in C? Must this be decided beforehand? | A already targeted Action (solid with two actions: 1/12 to 8/12) but case 2 stayed thin. C was picked from the list written after v1, which was stale by then. Better practice: after each experiment, recount the remaining failures and pick the largest one (frequency times severity). After B the largest remaining right-target failure was case 2 Action (3 runs). So D should have been Action on case 2. Decide the process beforehand (rank by failure tally, recheck after each change), not the experiments. |
+| Where are the error codes? | docs/LEARNING.md, section "API error codes and what to do about them". |
+| Held-out final run on B | Run 2026-12-06 (label finalB), partner sheet evals/results/finalB_scoresheet.html. Engineer did not open the replies. |
+| How long do you keep running experiments? When to test on held-out? | Until the next change adds nothing, or cost and time say stop. Tune on the tuning half after each change; run held-out once on the final prompt (checking it each time makes it part of tuning). |
+| With 50 tickets, what if held-out shows issues the tuning part did not? | Review all first and group by failure type, split inside each group so held-out has every type. A type found only in held-out is a real gap: add it to tuning, refresh held-out. |
+| What happened with D? | Targeted case 2 Action. Did not move it (0/3 in all five versions) and made case 1 worse. Not kept. Wording alone does not fix a noisy rating on this model; logged as known limit. |
+| When to bake examples into the prompt? | See the section in docs/LEARNING.md "Examples in the prompt". |
 
 ## Learning moments (from the learning cards)
 | Concept | Trade-off | How it fails / how to check | Terms |

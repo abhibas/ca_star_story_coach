@@ -1,5 +1,11 @@
 # Engineering state (newest first)
 
+## 2026-12-06: Experiment D, held-out run on B
+- Done: held-out run on final prompt B (27 calls, replies not opened; partner sheet built); experiment D (action count) run on tuning, scored by the engineer (AI, advisory); docs updated; error-code and few-shot notes added to LEARNING.md.
+- Verified: D scores one question 27/27, right target 24/27, invented facts 24/27, control 27/27, all four 21/27. Two-action cases rated solid: v1 1/12, A 8, B 7, C 8, D 5. Prompt file confirmed back to B.
+- Not verified: partner scores; live app; no fake-server or retry work yet (step 7).
+- Surprises: case 2 Action stays thin 3/3 in all five versions; D lowered case 1 Action to 1/3. Not committed.
+
 ## 2026-12-06: Step 6, experiment C
 - Done: walkthrough of A and B given to the owner; experiment C run on the tuning half (3 runs) and scored by the engineer (AI, advisory); experiments.md and walkthrough updated.
 - Verified: run_evals.py score: one question 27/27, right target 24/27, no invented facts 23/27, control 27/27, all four 20/27. Case 2 Result rated solid 3/3.

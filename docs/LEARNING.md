@@ -82,3 +82,31 @@ Add an entry only after it has been built and explained back. Keep entries short
 - Interview question (PM / AI engineer): How often do you revisit evals, and what do you do when production shows a failure the test set missed?
 - My answer, in my own words: "In step B the prompt quality improved enough that C added no direction; or our sample doesn't reflect cases where C is needed."
 - Sharper version: partly. C's target (case 2 Result rating) had already been cleared by A (0/3 to 3/3), and the blocker was Action, which stayed "thin" in every version. Recheck that a failure still exists before testing a fix for it. The sample point is right: one case cannot gate the rule.
+
+### API error codes and what to do about them (step 6, API failure test)
+- Plain words: an HTTP status code is the provider's one-number answer. 2xx worked, 4xx means the request or account is wrong (usually do not retry), 5xx means the provider has a problem (retry with a wait). A connection error or timeout has no code at all: nothing answered.
+| Code | Meaning | Retry? | Typical cause here |
+|---|---|---|---|
+| 200 | OK | no | normal reply (can still be empty or cut off) |
+| 400 | bad request | no | wrong model name, bad parameter, too many tokens |
+| 401 | not authenticated | no | missing, wrong or expired key |
+| 402 | payment required (OpenRouter, from memory, not verified) | no | prepaid balance is empty |
+| 403 | forbidden | no | key lacks access, or content blocked |
+| 404 | not found | no | wrong LLM_BASE_URL or model name |
+| 408 / timeout | request took too long | yes, once or twice | slow model or network |
+| 413 / 422 | too large / cannot process | no | input too long or malformed |
+| 429 | too many requests | yes, after waiting | rate limit or provider busy; one of the commonest |
+| 500 | provider internal error | yes | their bug |
+| 502 / 503 / 504 | bad gateway / unavailable / gateway timeout | yes, with a wait | provider or model down or overloaded; also common |
+| none (connection error) | nothing answered | yes | no internet, wrong host, provider down |
+- Common in practice: 401 (key), 429 (rate limit), 503 and 504 (overload), timeouts, and the "200 but empty or unreadable" case (our "about 1 in 14 unreadable replies").
+- How our code treats them (coach/llm.py): connection error gets its own message; 429 gets "busy or rate limit"; any other status shows "provider returned error N" and points at setup_check.py; no choices gives "empty reply". No automatic retries yet (max_retries=0); step 7 adds them. Rule for step 7: retry only 429, 5xx, timeouts and connection errors, with a short wait; never retry 400, 401, 402, 403, 404.
+- The test target 127.0.0.1:1 produces only the connection-error case. Other rows need a local fake server returning that code.
+- How it fails / how to check: retrying a 401 or 402 wastes calls and can spend money; a 200 with bad JSON is a quality failure, not an API error.
+- Interview question: Which API errors would you retry and which would you surface to the user, and why?
+
+### Examples in the prompt (few-shot) and ground rules
+- Plain words: a few-shot example shows the model a sample input and the answer you want. Use it when a rule in words keeps failing and the format or judgement is easier to show than to say (our case 2 Action rating is a candidate).
+- Ground rules: examples must be invented, never real user data or a test case; never copy a held-out or tuning case (the score would then measure memory, not skill); use 2-3 varied examples, not one, so the model copies the idea, not the wording; keep the topics different from the test set; include a near-miss that should fail as well as one that passes; keep neutral language and no names, numbers or sensitive topics; keep them short, since they cost tokens every call and can pull replies toward the example's wording or topic.
+- Trade-off: examples fix stubborn behaviour but bias and lengthen the prompt. Test with and without, change one thing, and check for side effects on the other cases.
+- Interview question: when would you use examples instead of instructions, and how do you stop them leaking your test data?
