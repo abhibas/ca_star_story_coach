@@ -73,3 +73,12 @@ Add an entry only after it has been built and explained back. Keep entries short
 - Interview question (PM / AI engineer): Why hold out test cases, and what makes a held-out score untrustworthy?
 - My answer, in my own words: "We hold half out for later testing, set aside before we begin so it doesn't influence."
 - Sharper version: ...so it doesn't influence my prompt changes; its score then estimates performance on inputs I did not tune for. Here the same assistant wrote the cases and helps tune, which weakens that.
+
+### Keeping or dropping a prompt change (step 6, experiment C)
+- Plain words: a change stays only if the evidence shows it helps. C fixed a rating (case 2 Result solid) but the pass rate did not move, so it was dropped and B stays.
+- Trade-off: a longer prompt costs tokens every call and can add side effects; a small test set (one case for this rule) cannot show a rule's value.
+- How it fails / how to check: a rule looks useless only because no test case exercises it. Add a labelled case from a real failure, rerun, and retry the rule.
+- Habit: record negative results; keep the eval set alive (rerun on every change, add cases from real failures, refresh held-out over time).
+- Interview question (PM / AI engineer): How often do you revisit evals, and what do you do when production shows a failure the test set missed?
+- My answer, in my own words: "In step B the prompt quality improved enough that C added no direction; or our sample doesn't reflect cases where C is needed."
+- Sharper version: partly. C's target (case 2 Result rating) had already been cleared by A (0/3 to 3/3), and the blocker was Action, which stayed "thin" in every version. Recheck that a failure still exists before testing a fix for it. The sample point is right: one case cannot gate the rule.

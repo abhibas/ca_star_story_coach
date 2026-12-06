@@ -9,6 +9,7 @@ In diffs, [-removed-] and {+added+} mark words.
 | Start (v1) | 9a32ea85 | none |
 | A | 62726f1e | action rule |
 | B | f8c8aa3d | do not assume steps or outcomes (on top of A) |
+| C | 63b26da3 | before/after with no number makes Result solid (on top of B) |
 
 ### v1 to A (one added sentence in the PARTS section)
 ```
@@ -21,7 +22,14 @@ A question must not contain any number, name, action or outcome the user did not
 ```
 
 ### v1 to B overall
-Two sentences added; nothing removed. (Experiment C will be added here in the next chat.)
+Two sentences added; nothing removed.
+
+### B to C (one added sentence in the PARTS section, result rule)
+```
+- result is solid when there is a number or a before and after. If the user says they have no number, an observable change is enough: do not ask for a number again.{+ A before and after statement with no number also makes result solid: do not ask about the result again.+}
+```
+Effect: case 2 Result was already solid 3/3 after A (2/3 after B), so C had little to fix; the question was already about Action ("What else did you do..."), which is still thin, so case 2 still fails Right target 3/3. Case 3 invented facts 0/3 clean ("started managing", "your new process", "fixed the process"); case 16 run 3 "more efficient" F.
+Totals C: one question 27/27, right target 24/27, no invented facts 23/27, respects control 27/27, all four 20/27 (74%). Not an improvement over B (22/27); difference is within noise.
 
 ## Examples by rubric criterion
 

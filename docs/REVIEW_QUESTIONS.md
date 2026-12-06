@@ -19,6 +19,37 @@ The owner's own "I'm not clear on this" questions, with short answers. Append ne
 | What does "fails once" mean for the API test? | A temporary failure: the first call fails, a second call would succeed. Without retries the user sees an error; with retries the app recovers. A provider that is down for good fails either way. |
 | Why is the one-question score sometimes F with a fine prompt? | The code check marks an unreadable reply as F. That is a reliability problem, not wording. |
 
+| Why did C change a rating but not the score? (owner answer: B was already enough, or the sample is not reflective) | Half right. B did not fix case 2: it still failed. C fixed the Result rating, but the failure moved to Action, which stayed "thin". The sample point is also right: only one case tests this rule, so 3 runs cannot show C's value. Decision: keep B, drop C. |
+| How does the API-failure test tell a failure from a retry? | The current test cannot. It uses an address that never answers, so it fails with or without retries; it only shows the app fails gracefully (message, text kept). To see retries you need "fails once": call 1 fails, call 2 succeeds. Before step 7: user sees an error. After: user sees a normal reply. Same test, different result, so the difference is the retry. |
+| Should each rubric dimension get its own edge case (e.g. respects control by asking it not to)? | Yes. Make each criterion one that can fail: a user who says skip, "no number", finish, or "stop asking". Today single-message cases barely test control (27/27 always), so a pass there means little. Multi-turn cases are needed; unit tests cover Skip and Finish in code. |
+| Can we add test cases after the held-out split? Or restart? | Adding is fine if the new cases are assigned to a half before anyone tunes on them, and the held-out half is never used for tuning. Do not move a case between halves after seeing results. Best practice: write a larger pool, split it, then add cases as failures appear in real use, labelled with the date. Report old-set and new-set scores separately so scores stay comparable. |
+| How often should evaluation be revisited? | Not once. Rerun the fixed set on every prompt, model or settings change (regression check); add cases from real user failures continuously; refresh the held-out set periodically because it gets stale once used; re-check human scoring now and then. Industry: an eval set is a living regression suite plus production monitoring (sampled logs, thumbs, failure reports), not a one-time exam. |
+| PM interview lens on evals | Say: what is the rubric measuring and why, how do you know the scorer is reliable, how do failures in production flow back into the test set, what is the release gate (e.g. no drop on any criterion), and what is the cost. Name limits: small sample, AI scorer, noise of 1-2 runs. |
+| If a before/after failure appears later, did the rubric fail? | No, the rubric did its job if it catches it. What was missing was a case: our set had one before/after case, so it could not gate the rule. The fix is a new labelled case (from the real failure), then rerun; then retry C. A rubric fails when it passes a bad reply (e.g. scorers disagree). A test set fails when it does not contain the situation. |
+| Is staying with B right? | Yes. No gain means no justification for more prompt text: longer prompts cost tokens on every call and can add side effects. Keep the change only if evidence supports it. C stays recorded in experiments.md as tried and not kept (a negative result counts for the assignment). |
+
+## PM interview practice (read aloud, answer in 60-90 seconds)
+Answer shape: what it measures, how you know it is reliable, what the gate is, what the limits are.
+| Question | Strong answer outline |
+|---|---|
+| How do you know your AI feature is good? | A rubric with 3-5 criteria that each can fail; a test set of typical, edge and known-failure cases; a baseline before any change; pass rate per criterion, not one score. Human partner scores the held-out half; AI scoring is advisory. |
+| Why hold out test cases? | To estimate how it behaves on inputs I did not tune for. If I tune on a case, its score stops being evidence. |
+| How often do you rerun evals? | On every prompt, model or settings change (regression); continuously add cases from real failures; refresh the held-out set periodically because looking at it uses it up; recheck human scoring now and then. |
+| A user reports a failure. What do you do? | Fix it, and also add the ticket as a labelled test case so it cannot silently return; rerun the whole set to catch side effects (our action rule fixed one case and broke another). |
+| One ticket, five, or fifty: tune or hold out? | One or two: tune on all, since you have already read them and a held-out of one is an anecdote; they become permanent regression cases. Around fifty: split, keeping a fresh held-out (about 10-20) stratified by failure type. |
+| Can you reuse the held-out set? | As a pass/fail gate, yes. But every time it influences a decision it leaks into the prompt, so refresh it with new real cases when the prompt has changed a lot or the replies have been read. |
+| An experiment did not help. What now? | Drop it, record it as a negative result, and check whether its target failure still existed (ours had already been cleared). More prompt text costs tokens on every call and can add side effects. |
+| What would a before/after failure later mean? | Not that the rubric failed: the test set had no case for it. Add the case, rerun, retry the rule. A rubric fails when it passes a bad reply or scorers disagree. |
+| How do you test API failure? | Two kinds: never answers, and fails once. Without retries both show an error; with retries only "fails once" recovers. Use a local fake server to fail on command; the real vendor cannot be made to fail. |
+| What are the limits of your evals? | Small sample (27 runs, noise of 1-2), invented cases, AI scorer on the tuning half, one model, one rubric. |
+
+### More Q&A from the owner (2026-12-06)
+| Question | Answer |
+|---|---|
+| Why did C add no value? | Its target (Result rating in case 2) had already been cleared by A. Action stayed "thin" in every version, so every version after v1 asks about Action and fails. See docs/experiments.md. |
+| Did the API test cover real vendor failures? | No. It points at an address nothing listens on (connection error only). The code also handles 429, other status errors and empty replies; those need a local fake server that returns them on command, plus a "fails once" mode. |
+| Tickets: tune, hold out, or both? | See the interview table. Tune on tickets; every fix becomes a regression case; keep the old held-out as the gate; add a fresh held-out when there are enough new cases. |
+
 ## Learning moments (from the learning cards)
 | Concept | Trade-off | How it fails / how to check | Terms |
 |---|---|---|---|
@@ -38,3 +69,6 @@ The owner's own "I'm not clear on this" questions, with short answers. Append ne
 | Measure before changing; one change at a time | slower | noise looks like progress | baseline, pass rate |
 | Targeted fix, side effects | fixing one case can break another | rerun the whole tuning half | regression, overfitting |
 | Data leakage | stricter handling of held-out | held-out shapes changes | leakage, partner scoring |
+| Eval as a living suite | more upkeep, catches regressions | set goes stale; add cases from real failures | regression suite, drift |
+| Test set coverage vs rubric | rubric needs cases that can trip it | rule untested because no case exercises it | gate, coverage |
+| Keep only changes that help | simpler prompt, less cost | extra text adds side effects | negative result, prompt bloat |

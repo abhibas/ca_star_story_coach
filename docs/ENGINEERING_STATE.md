@@ -1,5 +1,11 @@
 # Engineering state (newest first)
 
+## 2026-12-06: Step 6, experiment C
+- Done: walkthrough of A and B given to the owner; experiment C run on the tuning half (3 runs) and scored by the engineer (AI, advisory); experiments.md and walkthrough updated.
+- Verified: run_evals.py score: one question 27/27, right target 24/27, no invented facts 23/27, control 27/27, all four 20/27. Case 2 Result rated solid 3/3.
+- Not verified: owner's understanding of A and B (answers pending); no human check; held-out replies not opened; owner chose to keep B: the prompt file was reverted to B (no C text); docs and result file uncommitted.
+- Surprises: case 2 Result was already solid after A, so C had little to fix; Action stays thin in every version. No unreadable replies this run. Final prompt kept at B (f8c8aa3d, confirmed by hash). Owner questions and PM interview practice added to docs/REVIEW_QUESTIONS.md. Held-out run on B not done yet.
+
 ## 2026-12-05: Experiment B and walkthrough pushed
 - Done: owner approved commit and push of everything through experiment B; the live app's prompt is now A plus B after redeploy.
 - Verified: see the commit output reported in chat.
