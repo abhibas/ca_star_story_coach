@@ -1,5 +1,23 @@
 # Engineering state (newest first)
 
+## 2026-12-05: Step 6, experiment A
+- Done: tuning run on v1 and on experiment A with the real model; engineer scored both; docs/experiments.md, docs/HANDOFF.md, review file, CLAUDE.md v0.5.
+- Verified: pass rates computed by run_evals.py score: v1 18/27, A 20/27. Action rated solid with two actions: 1/12 to 8/12 (counted by the engineer).
+- Not verified: no human check of the tuning scores; held-out not scored; experiment A not committed or live.
+- Surprises: case 3 questions assume steps never given, both versions; one false "solid" on a one-action case after A; v1 needed 31 calls for 27 runs, including one unreadable reply.
+
+## 2026-12-04: Step 6, baseline runs (unscored)
+- Done: owner ran held-out (9 cases, 3 runs), ten_turns and api_failure; printable score sheet generated (evals/results/baseline_scoresheet.html); docs/REVIEW_QUESTIONS.md.
+- Verified from result files: model google/gemma-4-26b-a4b-it:floor, prompt 9a32ea85. Held-out: 29 calls for 27 runs, 20423 in / 3433 out; code "one question" fails: case 11 runs 1 and 3, case 17 run 2. Ten turns: 13524 tokens (11527 in, 1997 out), 15 calls, message 9 unreadable after retry. API failure: friendly message, text kept, no question. Engineer read only the held-out header and score table, not the replies.
+- Not verified: no human scores yet. Not committed.
+- Surprises: ten messages needed 14 turn calls, so bad replies and retries are more common than the 3-call checks showed; cause unknown because raw replies are not saved. An unscored copy named ..._scored_test.md is in evals/results.
+
+## 2026-12-04: Step 6, evaluation runner
+- Done: evals/run_evals.py (cases, score, ten_turns, api_failure); CLAUDE.md v0.4; agent partner recorded as advisory.
+- Verified: against a fake local model, without .env: held-out run, scoring (refuses blanks, counts passes), ten messages plus Finish (11 calls), simulated failure, and stop with nothing saved when the provider is unreachable.
+- Not verified: any real-model run; no scores yet. Not committed.
+- Surprises: none.
+
 ## 2026-12-04: Step 5, closed
 - Done: owner accepted the engineer's 18 cases and approved commit and push; roadmap note on PM-authored test sets.
 - Verified: see the entry below.

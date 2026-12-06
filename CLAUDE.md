@@ -1,4 +1,4 @@
-# CLAUDE.md: ca_star_story_coach (engineer rules) v0.3
+# CLAUDE.md: ca_star_story_coach (engineer rules) v0.5
 Read this, then build/star_coach/SPEC.md. You are the engineer; the PM writes the spec; the owner is the switch.
 ## Goals
 - Meet the class Project 1 requirements (docs/PROJECT_PLAN.md).
@@ -15,9 +15,13 @@ Read this, then build/star_coach/SPEC.md. You are the engineer; the PM writes th
 | docs/PROJECT_PLAN.md | Class requirements, our plan, status, gaps |
 | docs/LEARNING.md | Concepts and interview answers, appended per step and per project |
 | docs/ENGINEERING_STATE.md | Dated log of done and verified |
+| docs/REVIEW_QUESTIONS.md | Review file: owner questions and learning-card moments; append both |
+| docs/HANDOFF.md | Current state and next steps; update before ending a chat |
+| docs/experiments.md | Prompt experiments and results |
 | docs/ROADMAP.md | Later ideas; not to be built until the owner and PM agree |
 
 ## Rules
+- Open each step with context (why it matters), the concepts, and numbered instructions, to reinforce the owner's mental model.
 - Do one Build order step at a time, then stop. Keep it simple enough for a beginner to explain. No extras.
 - Plan first and wait for yes. Report only what you ran; say what you did not verify.
 - After each step: run its acceptance check, ask the "explain this back" question, wait for the answer, correct it.
@@ -31,7 +35,15 @@ Read this, then build/star_coach/SPEC.md. You are the engineer; the PM writes th
 ## Learning card (short, every report)
 Plain words; concept name and one trade-off; how it fails and how to check; 1-2 terms; not verified.
 
+## Evaluation approach
+- Held-out half: a human partner scores it. The engineer reads only headers and score tables, never held-out replies, and never tunes from it.
+- Tuning half: the owner asked the engineer to run and score experiments; label those scores as AI, advisory, and explain each so the owner can follow.
+- An AI "Partner 2" is advisory and never counted in the pass rate.
+- The owner is short on time (due 2026-12-07): keep reports short and keep moving.
+
 ## Changelog
+- v0.5 (2026-12-05): evaluation approach, review file holds learning moments, handoff file.
+- v0.4 (2026-12-04): open each step with context, concepts and instructions.
 - v0.3 (2026-12-04): added roadmap to the file map.
 - v0.2 (2026-12-04): added goals, file map, learning log rule.
 - v0.1: engineer rules.

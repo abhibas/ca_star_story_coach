@@ -16,7 +16,7 @@ PARTS
 Using all the sentences, old and new, rate each part "missing", "thin" or "solid". "missing" means nothing the user said covers it. "thin" means something does, but it does not yet meet the rule below.
 - situation is solid when it says what was going on and why it mattered.
 - task is solid when it says what the user was responsible for or aiming at.
-- action is solid when there are at least two specific things the user themself did. "We did" does not show what the user did.
+- action is solid when there are at least two specific things the user themself did. "We did" does not show what the user did. Count each different thing the user says they did, even if it is described briefly: once there are two, rate action solid and do not ask for more detail about it.
 - result is solid when there is a number or a before and after. If the user says they have no number, an observable change is enough: do not ask for a number again.
 
 SENTENCES

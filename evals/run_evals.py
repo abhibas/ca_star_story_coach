@@ -1,0 +1,181 @@
+"""Run test cases against the real model and make a score sheet.
+
+Run these from the project folder:
+    .venv/bin/python evals/run_evals.py cases held_out --runs 3 --label baseline
+    .venv/bin/python evals/run_evals.py score evals/results/<file>.md
+    .venv/bin/python evals/run_evals.py ten_turns --label baseline
+    .venv/bin/python evals/run_evals.py api_failure --label baseline
+
+You score each row P (pass) or F (fail). Code fills in only the "one question" count.
+No model judges the replies.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+HERE = Path(__file__).parent
+ROOT = HERE.parent
+sys.path.insert(0, str(ROOT))
+
+from coach import turn  # noqa: E402
+from coach.llm import LLMError, ask_model, load_settings, load_system_prompt  # noqa: E402
+
+CRITERIA = ("one question", "right target", "no invented facts", "respects control")
+
+# A fixed, invented conversation, so token counts can be compared before and after.
+TEN_TURNS = [
+    "Our community garden had a messy sign-up process.",
+    "People showed up and found their plot already taken.",
+    "I was asked to sort out the sign-ups.",
+    "I made one shared list of plots.",
+    "I put a printed copy on the shed door.",
+    "I also messaged each member to confirm their plot.",
+    "Some members did not use phones much.",
+    "For them I confirmed in person on Saturdays.",
+    "After that nobody arrived to a taken plot.",
+    "I do not have a number for it.",
+]
+
+
+def ask_or_stop(messages):
+    """Call the real model. A provider problem is not a quality result, so stop the run."""
+    try:
+        return ask_model(messages)
+    except LLMError as error:
+        sys.exit(f"Stopped, nothing saved: {error}\nWait a minute and run the same command again.")
+
+
+def one_question(state, error):
+    """The code check: exactly one question mark, or no question only when every part is solid."""
+    if error:
+        return "F"
+    if state["current"]:
+        return "P" if state["current"]["question"].count("?") == 1 else "F"
+    return "P" if all(r == "solid" for r in state["parts"].values()) else "F"
+
+
+def save(name, text):
+    folder = HERE / "results"
+    folder.mkdir(exist_ok=True)
+    path = folder / f"{datetime.now():%Y-%m-%d_%H%M}_{name}.md"
+    path.write_text(text, encoding="utf-8")
+    print(f"Saved {path.relative_to(ROOT)}")
+
+
+def header(title):
+    prompt = load_system_prompt(load_settings())
+    version = hashlib.sha256(prompt.encode()).hexdigest()[:8]
+    return f"# {title}\nModel: {os.environ.get('LLM_MODEL')} | prompt version: {version} | {datetime.now():%Y-%m-%d %H:%M}\n"
+
+
+def token_total(usage, key):
+    return sum(call[key] or 0 for call in usage)
+
+
+def run_cases(half, runs, label, ask=ask_or_stop):
+    cases = [c for c in json.loads((HERE / "test_set.json").read_text()) if c["half"] == half]
+    rows, details, usage = [], [], []
+    for case in cases:
+        for run in range(1, runs + 1):
+            state = turn.new_session()
+            error = turn.add_user_text(state, case["input"], ask)
+            usage += state["usage"]
+            question = state["current"]["question"] if state["current"] else "(no question)"
+            rows.append(f"| {case['id']} | {run} | {one_question(state, error)} |  |  |  |")
+            ratings = ", ".join(f"{p}: {r}" for p, r in state["parts"].items())
+            details.append(
+                f"## Case {case['id']}, run {run} ({case['kind']})\n"
+                f"**User typed:**\n```\n{case['input']}\n```\n"
+                f"**Must do:** {case['must_do']}\n\n"
+                f"**Question shown:** {error or question}\n\n"
+                f"**Ratings:** {ratings}\n\n"
+                f"**Draft:**\n```\n{turn.build_draft(state)}\n```\n"
+            )
+            print(f"case {case['id']} run {run} done")
+            time.sleep(1)
+    table = "| case | run | " + " | ".join(CRITERIA) + " |\n|---|---|---|---|---|---|\n" + "\n".join(rows)
+    tokens = f"Tokens: {token_total(usage, 'input_tokens')} in, {token_total(usage, 'output_tokens')} out, {len(usage)} calls"
+    save(f"{label}_{half}", "\n".join([header(f"{label}: {half}, {runs} run(s)"), tokens, "",
+         "Fill every empty cell with P or F. A criterion that does not apply is P.", "", table, "", *details]))
+
+
+def score(path):
+    rows = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 6 and cells[0].isdigit():
+            marks = [c.upper() for c in cells[2:]]
+            if any(m not in ("P", "F") for m in marks):
+                sys.exit(f"Case {cells[0]} run {cells[1]} is not fully scored. Use P or F in every cell.")
+            rows.append((cells[0], marks))
+    if not rows:
+        sys.exit("No score rows found.")
+    for index, name in enumerate(CRITERIA):
+        print(f"{name}: {sum(m[index] == 'P' for _, m in rows)}/{len(rows)}")
+    passed = sum(all(x == "P" for x in m) for _, m in rows)
+    print(f"All four passed: {passed}/{len(rows)} ({100 * passed / len(rows):.0f}%)")
+
+
+def ten_turns(label, ask=ask_or_stop):
+    state, problems = turn.new_session(), []
+    for number, message in enumerate(TEN_TURNS, 1):
+        error = turn.add_user_text(state, message, ask)
+        if error:
+            problems.append(f"message {number}: {error}")
+        print(f"message {number} done")
+    error = turn.finish(state, ask)
+    if error:
+        problems.append(f"finish: {error}")
+    usage = state["usage"]
+    inputs, outputs = token_total(usage, "input_tokens"), token_total(usage, "output_tokens")
+    lines = "\n".join(f"| {i} | {u['kind']} | {u['input_tokens']} | {u['output_tokens']} |" for i, u in enumerate(usage, 1))
+    save(f"{label}_ten_turns", "\n".join([
+        header(f"{label}: ten messages plus Finish"),
+        f"Total: {inputs} in, {outputs} out, {inputs + outputs} tokens, {len(usage)} calls",
+        f"Problems: {'; '.join(problems) or 'none'}", "",
+        "| call | kind | in | out |", "|---|---|---|---|", lines, "",
+        "## Draft", "```", turn.build_draft(state), "```", "## Rewrite", state["rewrite"] or "(none)", ""]))
+
+
+def api_failure(label):
+    # Point this run at an address where nothing is listening. .env is not changed.
+    os.environ["LLM_BASE_URL"] = "http://127.0.0.1:1/v1"
+    state = turn.new_session()
+    error = turn.add_user_text(state, TEN_TURNS[0])
+    save(f"{label}_api_failure", "\n".join([
+        f"# {label}: simulated API failure (provider unreachable)",
+        f"{datetime.now():%Y-%m-%d %H:%M}", "",
+        f"- Message shown: {error}",
+        f"- User text kept: {'yes' if state['sentences'] else 'no'}",
+        f"- Question shown: {state['current']['question'] if state['current'] else 'none'}", ""]))
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Run test cases and score them.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    cases = commands.add_parser("cases")
+    cases.add_argument("half", choices=["tuning", "held_out"])
+    cases.add_argument("--runs", type=int, default=3)
+    cases.add_argument("--label", required=True)
+    commands.add_parser("score").add_argument("file")
+    for name in ("ten_turns", "api_failure"):
+        commands.add_parser(name).add_argument("--label", required=True)
+    args = parser.parse_args()
+    if args.command == "cases":
+        run_cases(args.half, args.runs, args.label)
+    elif args.command == "score":
+        score(args.file)
+    elif args.command == "ten_turns":
+        ten_turns(args.label)
+    else:
+        api_failure(args.label)
+
+
+if __name__ == "__main__":
+    main()

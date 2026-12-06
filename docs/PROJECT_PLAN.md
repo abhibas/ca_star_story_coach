@@ -29,6 +29,8 @@ Summarised from the class handout (not committed). Due Mon 2026-12-07.
 - H: a downloaded draft longer than 10 sentences has to be pasted back in pieces, each using one of the 20 messages.
 - I: no human rubric partner yet. Partner 1 (the owner, so self-scored) and Partner 2 (an AI agent) stand in so work continues; redo with a human partner. Scores are labelled with who each partner is.
 - J: owner added a "Start a new story" button (not in spec v0.2). It clears chat, draft and rewrite and keeps the message count and token usage. PM to add to the spec or object.
+- K: owner approved an AI agent as advisory "Partner 2": labelled, never counted in the pass rate. Spec lists model-as-judge as out; PM to confirm. Run outputs are saved in evals/results/ (not in the spec layout).
+- L: to keep the engineer and owner blind, a human partner scores the held-out replies, possibly after step 7 starts; the replies are frozen and committed first. Tuning runs are scored by the engineer (AI), advisory.
 - Suggest saving surprising replies from step 2 onward as test material.
 
 ## Personality brief
