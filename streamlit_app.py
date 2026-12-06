@@ -78,6 +78,9 @@ with st.form("send_form"):
     st.text_area("Your words", key="box", disabled=closed)
     st.form_submit_button("Send", type="primary", on_click=send, disabled=closed)
 st.caption(f"Messages used: {state['messages_sent']} of {settings['max_messages']}")
+if state["usage"]:
+    used = turn.usage_summary(state)
+    st.caption(f"Model calls: {used['calls']} | tokens in: {used['input_tokens']}, out: {used['output_tokens']}")
 
 left, right = st.columns(2)
 left.button("Skip question", on_click=skip, disabled=not state["current"])

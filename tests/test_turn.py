@@ -167,5 +167,16 @@ class HistoryTests(unittest.TestCase):
         self.assertLess(size(12) - size(8), size(8) - size(4))
 
 
+class UsageTests(unittest.TestCase):
+    def test_usage_summary_adds_tokens_and_counts_retries(self):
+        state = turn.new_session()
+        state["usage"] = [
+            {"kind": "turn", "input_tokens": 100, "output_tokens": 20, "attempts": 1},
+            {"kind": "turn", "input_tokens": 120, "output_tokens": 30, "attempts": 3},
+            {"kind": "rewrite", "input_tokens": None, "output_tokens": None},
+        ]
+        self.assertEqual(turn.usage_summary(state), {"calls": 3, "retries": 2, "input_tokens": 220, "output_tokens": 50})
+
+
 if __name__ == "__main__":
     unittest.main()

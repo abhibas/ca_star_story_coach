@@ -118,6 +118,17 @@ def call_model(state, kind, messages, ask):
     return result
 
 
+def usage_summary(state):
+    """Totals for the session: model calls, retries, input and output tokens. No prices are used."""
+    usage = state["usage"]
+    return {
+        "calls": len(usage),
+        "retries": sum(u.get("attempts", 1) - 1 for u in usage),
+        "input_tokens": sum(u["input_tokens"] or 0 for u in usage),
+        "output_tokens": sum(u["output_tokens"] or 0 for u in usage),
+    }
+
+
 def queue(state):
     """Parts that have a question, in the order they should be asked."""
     fresh = [p for p in ASK_ORDER if p not in state["skipped"]]

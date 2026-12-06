@@ -137,7 +137,7 @@ def ten_turns(label, ask=ask_or_stop):
     lines = "\n".join(f"| {i} | {u['kind']} | {u['input_tokens']} | {u['output_tokens']} |" for i, u in enumerate(usage, 1))
     save(f"{label}_ten_turns", "\n".join([
         header(f"{label}: ten messages plus Finish"),
-        f"Total: {inputs} in, {outputs} out, {inputs + outputs} tokens, {len(usage)} calls",
+        f"Total: {inputs} in, {outputs} out, {inputs + outputs} tokens, {len(usage)} calls, {turn.usage_summary(state)['retries']} API retries",
         f"Problems: {'; '.join(problems) or 'none'}", "",
         "| call | kind | in | out |", "|---|---|---|---|", lines, "",
         "## Draft", "```", turn.build_draft(state), "```", "## Rewrite", state["rewrite"] or "(none)", ""]))

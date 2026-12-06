@@ -1,5 +1,11 @@
 # Engineering state (newest first)
 
+## 2026-12-06: Step 7d, usage log (tokens only)
+- Done: turn.usage_summary(state) (calls, API retries, input and output tokens); a caption in the app under "Messages used"; ten_turns result now reports API retries. One test added (24 pass). No prices used: owner chose tokens only.
+- Verified: 24 unit tests pass; the app's first screen runs with no exceptions (Streamlit AppTest).
+- Not verified: the new caption on a screen with real usage (first screen has none); the live app; cost in money.
+- Surprises: none.
+
 ## 2026-12-06: Step 7c, history trimming
 - Done: new setting history_turns (5) in settings.json; each sentence records its message number; model_input replaces sentences older than 5 messages with one line listing the tagged ids per part and the current ratings. Code keeps every sentence and tag. 4 new tests (23 pass).
 - Verified (real model, same 10-message script, prompt B): before 9011 in / 1407 out, 11 calls; after 8861 in / 1213 out, 11 calls. Input per turn call: before grows 750 to 986; after levels off near 905 from message 6. Neither run had problems. Same sentences in both drafts.
