@@ -1,4 +1,4 @@
-# CLAUDE.md: ca_star_story_coach (engineer rules) v0.5
+# CLAUDE.md: ca_star_story_coach (engineer rules) v0.6
 Read this, then build/star_coach/SPEC.md. You are the engineer; the PM writes the spec; the owner is the switch.
 ## Goals
 - Meet the class Project 1 requirements (docs/PROJECT_PLAN.md).
@@ -18,6 +18,7 @@ Read this, then build/star_coach/SPEC.md. You are the engineer; the PM writes th
 | docs/REVIEW_QUESTIONS.md | Review file: owner questions and learning-card moments; append both |
 | docs/HANDOFF.md | Current state and next steps; update before ending a chat |
 | docs/experiments.md | Prompt experiments and results |
+| docs/experiment_walkthrough.md | Examples per criterion and the prompt diff at each stage |
 | docs/ROADMAP.md | Later ideas; not to be built until the owner and PM agree |
 
 ## Rules
@@ -38,10 +39,12 @@ Plain words; concept name and one trade-off; how it fails and how to check; 1-2 
 ## Evaluation approach
 - Held-out half: a human partner scores it. The engineer reads only headers and score tables, never held-out replies, and never tunes from it.
 - Tuning half: the owner asked the engineer to run and score experiments; label those scores as AI, advisory, and explain each so the owner can follow.
+- For each experiment: show before/after examples per rubric criterion (what slipped through and the fix) and a word-level diff of the prompt change; keep docs/experiment_walkthrough.md current, including the diff at each stage.
 - An AI "Partner 2" is advisory and never counted in the pass rate.
 - The owner is short on time (due 2026-12-07): keep reports short and keep moving.
 
 ## Changelog
+- v0.6 (2026-12-05): experiment walkthrough rule.
 - v0.5 (2026-12-05): evaluation approach, review file holds learning moments, handoff file.
 - v0.4 (2026-12-04): open each step with context, concepts and instructions.
 - v0.3 (2026-12-04): added roadmap to the file map.

@@ -16,6 +16,8 @@ The owner's own "I'm not clear on this" questions, with short answers. Append ne
 | How is gh different from git? | git versions files and pushes; gh is GitHub's own command-line tool. Not needed here. |
 | Is the simulated API failure required, or extra? | Required: the write-up needs a robustness number (does the app still answer when the API fails). |
 | Could the API-failure test be confused with retry logic? | Yes. There is already one retry for unreadable replies; API retries come in step 7. A permanently unreachable address fails with or without retries, so also test a failure that happens once. |
+| What does "fails once" mean for the API test? | A temporary failure: the first call fails, a second call would succeed. Without retries the user sees an error; with retries the app recovers. A provider that is down for good fails either way. |
+| Why is the one-question score sometimes F with a fine prompt? | The code check marks an unreadable reply as F. That is a reliability problem, not wording. |
 
 ## Learning moments (from the learning cards)
 | Concept | Trade-off | How it fails / how to check | Terms |

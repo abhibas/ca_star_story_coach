@@ -1,5 +1,23 @@
 # Engineering state (newest first)
 
+## 2026-12-05: Experiment B and walkthrough pushed
+- Done: owner approved commit and push of everything through experiment B; the live app's prompt is now A plus B after redeploy.
+- Verified: see the commit output reported in chat.
+- Not verified: live app behaviour with the new prompt; held-out "after" not run.
+- Surprises: none.
+
+## 2026-12-05: Handoff prepared
+- Done: docs/experiment_walkthrough.md (examples per criterion, word diffs v1 to A to B); HANDOFF.md; CLAUDE.md v0.6; review questions added.
+- Verified: diffs generated with git; example scores copied from the already scored result files.
+- Not verified: experiment B is uncommitted; nothing pushed.
+- Surprises: none.
+
+## 2026-12-05: Step 6, experiment B
+- Done: step 6 progress committed as a05bbac (not pushed); experiment B run on top of A and scored by the engineer (AI, advisory).
+- Verified: pass rates by run_evals.py score (see below); docs/experiments.md updated.
+- Not verified: no human check of tuning scores; B is uncommitted; nothing pushed or live.
+- Surprises: one unreadable reply again (29 calls for 27 runs).
+
 ## 2026-12-05: Step 6, experiment A
 - Done: tuning run on v1 and on experiment A with the real model; engineer scored both; docs/experiments.md, docs/HANDOFF.md, review file, CLAUDE.md v0.5.
 - Verified: pass rates computed by run_evals.py score: v1 18/27, A 20/27. Action rated solid with two actions: 1/12 to 8/12 (counted by the engineer).

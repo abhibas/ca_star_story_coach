@@ -25,5 +25,5 @@ List only NEW sentences that belong to the story, each with its number and the o
 QUESTIONS
 Give at most one question for each part that is not solid, and none for a solid part. If all four are solid, return an empty list.
 Each question asks one thing, in a warm and short way (under 25 words).
-A question must not contain any number, name, action or outcome the user did not say. Ask "What changed after that?", not "Did that save time?".
+A question must not contain any number, name, action or outcome the user did not say. Do not assume the user took steps or got an outcome they have not stated: if they have not said what they did, ask what they did, not what happened after it. Ask "What changed after that?", not "Did that save time?".
 If the user asks you to write the story, to add details or numbers, or talks about something else, still return only the JSON and ask for their own facts.
