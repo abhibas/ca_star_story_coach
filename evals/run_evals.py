@@ -186,6 +186,53 @@ def api_failure(label):
         "|---|---|---|---|---|---|", *rows, ""]))
 
 
+def trim_check(label, runs, ask=ask_or_stop):
+    """Run the ten-message script with trimming on (settings value) and off, and compare messages 6-10.
+
+    Same-mode runs show the model's own run-to-run variation; the on-vs-off difference only matters
+    if it is larger than that. Questions are saved so a person can score them with the rubric.
+    """
+    real_settings = turn.load_settings
+    on = real_settings()["history_turns"]
+    results = {"on": [], "off": []}
+    for run in range(1, runs + 1):
+        for mode, limit in (("on", on), ("off", 0)):
+            turn.load_settings = lambda limit=limit: {**real_settings(), "history_turns": limit}
+            try:
+                state, rows = turn.new_session(), []
+                for number, message in enumerate(TEN_TURNS, 1):
+                    error = turn.add_user_text(state, message, ask)
+                    target = state["current"]["part"] if state["current"] else None
+                    question = state["current"]["question"] if state["current"] else None
+                    rows.append({"n": number, "error": error, "part": target, "question": question,
+                                 "parts": dict(state["parts"]), "tokens": state["usage"][-1]["input_tokens"] if state["usage"] else None})
+                results[mode].append({"rows": rows, "draft": turn.build_draft(state)})
+            finally:
+                turn.load_settings = real_settings
+            print(f"run {run} {mode} done")
+            time.sleep(1)
+    lines = [header(f"{label}: trimming on (history_turns {on}) vs off, {runs} run(s) each, messages 6-10"), ""]
+    for mode in ("on", "off"):
+        for index, item in enumerate(results[mode], 1):
+            lines.append(f"## trimming {mode}, run {index}")
+            lines.append("| msg | input tokens | targeted part | question | ratings (S/T/A/R) |")
+            lines.append("|---|---|---|---|---|")
+            for row in item["rows"][5:]:
+                ratings = "/".join(row["parts"][p][:3] for p in turn.PARTS)
+                lines.append(f"| {row['n']} | {row['tokens']} | {row['part']} | {row['question'] or row['error']} | {ratings} |")
+            lines.append("")
+    def same(a, b):
+        pairs = [(x, y) for x, y in zip(a["rows"][5:], b["rows"][5:])]
+        return sum(x["part"] == y["part"] for x, y in pairs), sum(x["parts"] == y["parts"] for x, y in pairs)
+    lines.append("## Agreement on messages 6-10 (targeted part, same ratings; out of 5)")
+    for label_, a, b in [(f"{m} run {i} vs {m} run {j}", results[m][i - 1], results[m][j - 1])
+                         for m in ("on", "off") for i in range(1, runs + 1) for j in range(i + 1, runs + 1)] + \
+                        [(f"on run {i} vs off run {i}", results["on"][i - 1], results["off"][i - 1]) for i in range(1, runs + 1)]:
+        t, r = same(a, b)
+        lines.append(f"- {label_}: target {t}/5, ratings {r}/5")
+    save(f"{label}_trim_check", "\n".join(lines) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Run test cases and score them.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -194,6 +241,9 @@ def main():
     cases.add_argument("--runs", type=int, default=3)
     cases.add_argument("--label", required=True)
     commands.add_parser("score").add_argument("file")
+    trim = commands.add_parser("trim_check")
+    trim.add_argument("--label", required=True)
+    trim.add_argument("--runs", type=int, default=3)
     for name in ("ten_turns", "api_failure"):
         commands.add_parser(name).add_argument("--label", required=True)
     args = parser.parse_args()
@@ -203,6 +253,8 @@ def main():
         score(args.file)
     elif args.command == "ten_turns":
         ten_turns(args.label)
+    elif args.command == "trim_check":
+        trim_check(args.label, args.runs)
     else:
         api_failure(args.label)
 

@@ -36,3 +36,49 @@ Scorer for tuning runs: the engineer (an AI assistant). Advisory, not a human or
 
 ## Candidates next
 - Case 2 is blocked by the Action rating, not the Result rule. Possible D: when all four parts are otherwise solid-looking, a shorter action example. Not run.
+
+## Step 7 before and after (same prompt B, version f8c8aa3d)
+Changes: retries and timeout (7b), history trimming with history_turns 5 (7c), tokens-only usage summary (7d). Simulated failures use evals/fake_provider.py, not the real vendor.
+
+### Quality check (tuning half, 3 runs, engineer-scored, advisory)
+| | One question | Right target | No invented facts | Respects control | All four |
+|---|---|---|---|---|---|
+| B before step 7 | 26/27 | 24/27 | 26/27 | 27/27 | 22/27 (81%) |
+| B after step 7 | 27/27 | 24/27 | 24/27 | 27/27 | 21/27 (78%) |
+Same failures as before (case 2 asks about a part already given; case 3 assumes steps). Difference is within noise. All cases are single messages, so trimming (which starts at message 6) was not exercised here; this checks retries and the new code path only.
+
+### Tokens for the fixed 10-message script plus Finish (real model, one run each)
+| | Input | Output | Calls | Input per call |
+|---|---|---|---|---|
+| Before (no trimming) | 9011 | 1407 | 11 | 750 rising to 986 |
+| After (history_turns 5) | 8861 | 1213 | 11 | levels off near 905 from message 6 |
+Saving is about 2% on 10 short messages; the fixed system prompt dominates. Output varies run to run, so compare input only. The earlier baseline ten_turns (13524 tokens, 15 calls) used prompt v1 with unreadable replies and is not comparable.
+
+### API failures (one send each, fake provider)
+| Mode | Before: requests, what the user saw | After: requests, what the user sees |
+|---|---|---|
+| fails once (503) | 1, error | 2, normal question |
+| always 503 | 1, "run setup_check" | 3, "service having trouble", text kept |
+| 429 | 1, busy message | 3, busy message |
+| 401 | 1, error | 1, error (not retried) |
+| empty reply | 1, error | 1, error (not retried) |
+| hang | waits past 15 s, no end | gives up after 93 s, "took too long" |
+| unreachable | 0, "couldn't reach" | 0, same, after 3 s of retries |
+Trade-off: a real outage now takes up to about 93 s to report. Not tested against the real vendor.
+
+### Trimming check: does history_turns change behaviour? (messages 6-10, 3 runs each, real model)
+File: evals/results/2026-12-07_1405_step7_trim_trim_check.md. Scores by the engineer (AI, advisory); the ten-message script is invented.
+| | Trimming on (5) | Trimming off |
+|---|---|---|
+| Input tokens per call, messages 6-10 (average) | 899 | 927 |
+| Input tokens at message 10 (average) | 909 | 969 |
+| Same targeted part, run vs run (out of 15, same mode) | 11 | 12 |
+| Same targeted part, on vs off (out of 15) | 13 | |
+| Same ratings, same mode (out of 15) | 5 | 7 |
+| Same ratings, on vs off (out of 15) | 6 | |
+| Rubric on questions asked (Right target pass, of 15 turns) | 12 | 13 |
+| Invented facts / respects control (fails) | 0 | 0 |
+Reading: the on-vs-off agreement (13/15 target, 6/15 ratings) is about the same as the run-to-run agreement within one mode (11-12/15 and 5-7/15). So trimming did not change behaviour beyond the model's own variation. The failures are the same kind in both modes: after the user gave a before/after at message 9, or "I do not have a number" at message 10, the coach sometimes still asked about the result (3 of 15 turns with trimming, 2 of 15 without; one off-mode run asked about the task, already solid). Trimming saved about 3% of input tokens over messages 6-10 and about 6% at message 10, growing with length.
+Also a finding: part ratings differ between runs of the same setup (same ratings only 5-7 times of 15). Ratings are noisy regardless of trimming; this supports showing them as "coach's estimate" and, later, moving the Action count into code.
+Limit: one script, 3 runs, a 2-3 turn difference is noise.
+
