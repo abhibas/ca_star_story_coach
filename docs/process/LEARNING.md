@@ -110,3 +110,13 @@ Add an entry only after it has been built and explained back. Keep entries short
 - Ground rules: examples must be invented, never real user data or a test case; never copy a held-out or tuning case (the score would then measure memory, not skill); use 2-3 varied examples, not one, so the model copies the idea, not the wording; keep the topics different from the test set; include a near-miss that should fail as well as one that passes; keep neutral language and no names, numbers or sensitive topics; keep them short, since they cost tokens every call and can pull replies toward the example's wording or topic.
 - Trade-off: examples fix stubborn behaviour but bias and lengthen the prompt. Test with and without, change one thing, and check for side effects on the other cases.
 - Interview question: when would you use examples instead of instructions, and how do you stop them leaking your test data?
+
+### Hardening: retries, history trimming, usage (step 7)
+- Plain words: hardening makes the app fail gracefully and stay affordable as it grows. Retry temporary errors, set a timeout, stop resending old text, and count tokens.
+- Example: `coach/llm.py` (timeout, retries), `coach/turn.py` (`history_turns`, `usage_summary`), `evals/fake_provider.py`.
+- Trade-off: retries hide small outages but make a real outage take up to about 93 s to report; trimming saves tokens but the model re-reads less.
+- How it fails / how to check: a retry on a 401 wastes calls; trimming could shift ratings. Check with a fake provider (fails once, 429, hang) and an on/off comparison of the same script.
+- Habit: record the "before" number first, change one thing, rerun the same test.
+- Interview question (PM / AI engineer): How do you make an LLM feature robust, and how do you test failures you cannot cause on the real service?
+- My answer, in my own words: "Step 7 is hardening: making sure the code scales and is robust. We evaluate it with known errors such as API failures, using a fake provider to test the response we should expect. It lets us fail gracefully and checks that our design and architecture changes meet the goal and are more sound."
+- Sharper version: add what was measured, not just built: fails-once went from an error to a normal reply (2 requests), always-503 gives a friendly message after 3 requests, a hang times out in 93 s, and trimming flattened input per call near 905 tokens. Trimming is safe here because code keeps every sentence and tag, the model only tags new sentences, and the draft is built from the user's own words in code. Limit: failures are simulated, not the real vendor.

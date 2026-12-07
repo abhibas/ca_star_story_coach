@@ -1,8 +1,8 @@
 # Handoff for a fresh chat (updated 2026-12-05)
-Read CLAUDE.md, build/star_coach/SPEC.md, this file, docs/experiment_walkthrough.md, and the top of docs/ENGINEERING_STATE.md. Due Mon 2026-12-07.
+Read CLAUDE.md, build/star_coach/SPEC.md, this file, docs/process/experiment_walkthrough.md, and the top of docs/process/ENGINEERING_STATE.md. Due Mon 2026-12-07.
 
 ## First thing in the new chat
-The owner asked to start with a walkthrough of experiments A and B: for each rubric criterion, the before and after scores on real examples (docs/experiment_walkthrough.md), the one-sentence prompt diff for each, and a visual of the API failure idea. Re-explain these, check the owner understands, then run experiment C.
+The owner asked to start with a walkthrough of experiments A and B: for each rubric criterion, the before and after scores on real examples (docs/process/experiment_walkthrough.md), the one-sentence prompt diff for each, and a visual of the API failure idea. Re-explain these, check the owner understands, then run experiment C.
 
 ## Where we are
 - Steps 0-5 committed and pushed. App live: https://dmzrkhc9obsbcchuw4hiq4.streamlit.app/
@@ -21,7 +21,7 @@ Experiment C run and not kept; final prompt is B (f8c8aa3d). Held-out run on B s
 4. Before step 7: add a "fails once" API failure to the runner and record its before result (the current test uses a provider that never answers).
 5. docs/saved_replies.md: 5 replies scored by partners; rewrite the most-disputed criterion.
 6. Step 7: history_turns, retries, usage and cost log; rerun ten_turns and both API failure tests.
-7. Step 8: README (AI-help line), docs/writeup.md; owner posts to Discord.
+7. Step 8: README (AI-help line), writeup.md; owner posts to Discord.
 
 ## Open for the PM
-docs/PROJECT_PLAN.md open notes; partner score may arrive after step 7 starts (replies are frozen and committed first); engineer-scored tuning runs versus "model-as-judge: out"; unreadable replies (about 1 in 14 calls) found by the baseline.
+docs/process/PROJECT_PLAN.md open notes; partner score may arrive after step 7 starts (replies are frozen and committed first); engineer-scored tuning runs versus "model-as-judge: out"; unreadable replies (about 1 in 14 calls) found by the baseline.

@@ -1,5 +1,24 @@
 # Engineering state (newest first)
 
+## 2026-12-07: Docs reorganised, wording revised
+- Later same day: APPROACH.md moved to the repo root; agent-layer and AI-evaluation sections added to APPROACH.md and the README; local path removed from docs/process/SETUP.md; write-up now has the three-number before/after table (held-out pass rate pending human scoring). Scan: no keys in files or history; remaining personal items are the GitHub username and the commit author email.
+- Done: working docs moved to docs/process/ (approach, learning, review questions, state log, handoff, plan, roadmap, setup, experiment walkthrough, talk notes); docs/ keeps the files the spec names (rubric, experiments, saved_replies, writeup). All references updated; CLAUDE.md v0.7. AI-help line rewritten (owner as PM of a PM agent and an engineer agent; no claim to explain every file); APPROACH.md reworded and neutral; scoring wording made positive; portfolio-conversion note added to ROADMAP.
+- Verified: a script found no broken file paths in the markdown files; no "can explain every file" claim remains.
+- Not verified: owner review of the drafts; nothing committed or pushed.
+- Surprises: none.
+
+## 2026-12-07: Wrap-up drafts and trim check
+- Done: trim_check command; trimming on vs off, 3 runs each; README, writeup.md, APPROACH.md, docs/saved_replies.md (interim AI scorer), docs/talk_notes.md, rubric Right target wording, PROJECT_PLAN statuses, LEARNING and REVIEW_QUESTIONS entries.
+- Verified: trim check results in docs/experiments.md (on-vs-off agreement about equal to run-to-run agreement; about 3% fewer input tokens over messages 6-10).
+- Not verified: human partner scores; real-vendor failures; the live app after push; owner has not reviewed the drafts. Nothing pushed.
+- Surprises: ratings agree only about 40% across runs of the same setup, trimming or not.
+
+## 2026-12-06: Step 7e, rescore and before/after table
+- Done: tuning half rerun on prompt B with the step 7 code; before/after table in docs/experiments.md (quality, ten-turn tokens, API failures).
+- Verified: run_evals.py score: one question 27/27, right target 24/27, invented facts 24/27, control 27/27, all four 21/27 (B before: 22/27); no unreadable replies; the same two failure cases.
+- Not verified: trimming effect on quality in long conversations (tuning cases are one message); real-vendor failures; partner scores; nothing from step 7 is pushed or live.
+- Surprises: none. Explain-back question for step 7 is pending.
+
 ## 2026-12-06: Step 7d, usage log (tokens only)
 - Done: turn.usage_summary(state) (calls, API retries, input and output tokens); a caption in the app under "Messages used"; ten_turns result now reports API retries. One test added (24 pass). No prices used: owner chose tokens only.
 - Verified: 24 unit tests pass; the app's first screen runs with no exceptions (Streamlit AppTest).
@@ -34,7 +53,7 @@
 - Done: walkthrough of A and B given to the owner; experiment C run on the tuning half (3 runs) and scored by the engineer (AI, advisory); experiments.md and walkthrough updated.
 - Verified: run_evals.py score: one question 27/27, right target 24/27, no invented facts 23/27, control 27/27, all four 20/27. Case 2 Result rated solid 3/3.
 - Not verified: owner's understanding of A and B (answers pending); no human check; held-out replies not opened; owner chose to keep B: the prompt file was reverted to B (no C text); docs and result file uncommitted.
-- Surprises: case 2 Result was already solid after A, so C had little to fix; Action stays thin in every version. No unreadable replies this run. Final prompt kept at B (f8c8aa3d, confirmed by hash). Owner questions and PM interview practice added to docs/REVIEW_QUESTIONS.md. Held-out run on B not done yet.
+- Surprises: case 2 Result was already solid after A, so C had little to fix; Action stays thin in every version. No unreadable replies this run. Final prompt kept at B (f8c8aa3d, confirmed by hash). Owner questions and PM interview practice added to docs/process/REVIEW_QUESTIONS.md. Held-out run on B not done yet.
 
 ## 2026-12-05: Experiment B and walkthrough pushed
 - Done: owner approved commit and push of everything through experiment B; the live app's prompt is now A plus B after redeploy.
@@ -43,7 +62,7 @@
 - Surprises: none.
 
 ## 2026-12-05: Handoff prepared
-- Done: docs/experiment_walkthrough.md (examples per criterion, word diffs v1 to A to B); HANDOFF.md; CLAUDE.md v0.6; review questions added.
+- Done: docs/process/experiment_walkthrough.md (examples per criterion, word diffs v1 to A to B); HANDOFF.md; CLAUDE.md v0.6; review questions added.
 - Verified: diffs generated with git; example scores copied from the already scored result files.
 - Not verified: experiment B is uncommitted; nothing pushed.
 - Surprises: none.
@@ -55,13 +74,13 @@
 - Surprises: one unreadable reply again (29 calls for 27 runs).
 
 ## 2026-12-05: Step 6, experiment A
-- Done: tuning run on v1 and on experiment A with the real model; engineer scored both; docs/experiments.md, docs/HANDOFF.md, review file, CLAUDE.md v0.5.
+- Done: tuning run on v1 and on experiment A with the real model; engineer scored both; docs/experiments.md, docs/process/HANDOFF.md, review file, CLAUDE.md v0.5.
 - Verified: pass rates computed by run_evals.py score: v1 18/27, A 20/27. Action rated solid with two actions: 1/12 to 8/12 (counted by the engineer).
 - Not verified: no human check of the tuning scores; held-out not scored; experiment A not committed or live.
 - Surprises: case 3 questions assume steps never given, both versions; one false "solid" on a one-action case after A; v1 needed 31 calls for 27 runs, including one unreadable reply.
 
 ## 2026-12-04: Step 6, baseline runs (unscored)
-- Done: owner ran held-out (9 cases, 3 runs), ten_turns and api_failure; printable score sheet generated (evals/results/baseline_scoresheet.html); docs/REVIEW_QUESTIONS.md.
+- Done: owner ran held-out (9 cases, 3 runs), ten_turns and api_failure; printable score sheet generated (evals/results/baseline_scoresheet.html); docs/process/REVIEW_QUESTIONS.md.
 - Verified from result files: model google/gemma-4-26b-a4b-it:floor, prompt 9a32ea85. Held-out: 29 calls for 27 runs, 20423 in / 3433 out; code "one question" fails: case 11 runs 1 and 3, case 17 run 2. Ten turns: 13524 tokens (11527 in, 1997 out), 15 calls, message 9 unreadable after retry. API failure: friendly message, text kept, no question. Engineer read only the held-out header and score table, not the replies.
 - Not verified: no human scores yet. Not committed.
 - Surprises: ten messages needed 14 turn calls, so bad replies and retries are more common than the 3-call checks showed; cause unknown because raw replies are not saved. An unscored copy named ..._scored_test.md is in evals/results.
@@ -153,7 +172,7 @@
 - Surprises (not fixed): (1) action rated thin in 3 of 3 although the notes give two specific actions, so by the spec's rule it should be solid; (2) run 3 asked "Why was the report being late?", awkward and aimed at cause, not why it mattered; (3) run 3 pretty-printed the JSON and used 242 of 300 tokens on only four sentences, so longer notes risk cut-off. Candidates for test cases and step 6 experiments.
 
 ## 2026-12-04: Step 2, system prompt
-- Done: prompts/star_coach_prompt.txt; missing prompt file is now a plain error; docs/ROADMAP.md; CLAUDE.md v0.3; brief, learning entry and status updated. One question per turn kept.
+- Done: prompts/star_coach_prompt.txt; missing prompt file is now a plain error; docs/process/ROADMAP.md; CLAUDE.md v0.3; brief, learning entry and status updated. One question per turn kept.
 - Verified: against a fake server in a copy without .env: missing prompt error; system and user messages sent with a 300 cap.
 - Not verified: 3-of-3 valid JSON with the real model; not committed.
 - Surprises: the owner's run before the prompt existed (3 runs, 59 tokens in) returned long rewrites with unstated outcomes, each cut off at 300 tokens. Useful as a "before" example.
@@ -189,7 +208,7 @@
 - Surprises: none.
 
 ## 2026-12-04: Step 0, repo skeleton
-- Done: git init (main), origin added; .env.example, requirements.txt, setup_check.py (adapted from the class repo); .venv with requirements; CLAUDE.md v0.2; docs/PROJECT_PLAN.md and docs/LEARNING.md. Nothing committed or pushed.
+- Done: git init (main), origin added; .env.example, requirements.txt, setup_check.py (adapted from the class repo); .venv with requirements; CLAUDE.md v0.2; docs/process/PROJECT_PLAN.md and docs/process/LEARNING.md. Nothing committed or pushed.
 - Verified: requirements installed and import (openai 3.63.0, streamlit 1.68.0); setup_check.py compiles; PDF shows as ignored.
 - Not verified: setup_check.py run (owner, needs key); model name still valid; push access to origin.
 - Surprises: gh is not installed; CLAUDE.md already existed; the handout has requirements the spec does not cover (PROJECT_PLAN gaps).
