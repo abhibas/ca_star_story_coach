@@ -1,7 +1,7 @@
 # STAR Story Coach: write-up
 Live: https://dmzrkhc9obsbcchuw4hiq4.streamlit.app/ | Repo: https://github.com/abhibas/ca_star_story_coach
 
-How the work was organised, the agent team and how AI work was evaluated: see [APPROACH.md](APPROACH.md).
+Built from a written spec ([build/star_coach/SPEC.md](build/star_coach/SPEC.md)) with a step-by-step build order and an acceptance check per step. How the work was organised, the agent team and how AI work was evaluated: see [APPROACH.md](APPROACH.md).
 
 ## Purpose
 Help someone turn their own experience into one STAR story (Situation, Task, Action, Result), one question at a time, without ever inventing facts. Personality brief: a warm coach, like a friendly interviewer; one job: find the weakest part and ask one open question; warm and brief, never suggests facts.

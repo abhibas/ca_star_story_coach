@@ -1,5 +1,5 @@
 # Approach: how the class tasks were met, and the working method
-For the instructor, and for anyone reading the repo later. Results, failures and next steps are in [writeup.md](writeup.md).
+For the instructor, and for anyone reading the repo later. Results, failures and next steps are in [writeup.md](writeup.md). The work started from a written spec, [build/star_coach/SPEC.md](build/star_coach/SPEC.md), with a numbered build order and an acceptance check for each step.
 
 Every Project 1 task is completed as specified: a deployed assistant with a three-line personality brief, three or more one-change prompt experiments, a rubric with scored replies, a test set split into tuning and held-out halves, a baseline, hardening (history limit, retries, cost tracking), a write-up and a README. This page explains how the work was organised around them and why.
 

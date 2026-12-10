@@ -4,6 +4,8 @@ A small chat app that helps you turn your own experience into one STAR story (Si
 
 Live app: https://dmzrkhc9obsbcchuw4hiq4.streamlit.app/
 
+Built from a written spec ([build/star_coach/SPEC.md](build/star_coach/SPEC.md)) with a step-by-step build order, so each change had an acceptance check before it was committed.
+
 Built as a class project (Code Academy, Project 1) and kept as a portfolio piece. Read next: [writeup.md](writeup.md) (results, failures, next steps) and [APPROACH.md](APPROACH.md) (how the work was organised and evaluated).
 
 ## How it works

@@ -1,4 +1,4 @@
-# CLAUDE.md: ca_star_story_coach (engineer rules) v0.6
+# CLAUDE.md: ca_star_story_coach (engineer rules) v0.7
 Read this, then build/star_coach/SPEC.md. You are the engineer; the PM writes the spec; the owner is the switch.
 ## Goals
 - Meet the class Project 1 requirements (docs/process/PROJECT_PLAN.md).
